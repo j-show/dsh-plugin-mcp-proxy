@@ -1,0 +1,7 @@
+# Native protected storage
+
+- Keep the existing cross-process `<filename>.lock` exclusive-create protocol. Bound contention waits; never infer an orphan from age or steal/remove an unknown lock. Verify acquired file identity before commit and cleanup. Windows cleanup deletes the owned handle and handles delete-pending contention.
+- Create private files/directories with current-user/SYSTEM DACL and explicit owner on Windows, 0600/0700 on Unix. Existing Windows files may retain privileged SYSTEM/Administrators ownership/access inherited by older app-data profiles; reject ordinary-user/group grants. This does not relax native process-user/IPC checks. Refuse unsafe existing data without rewriting its ACL or identity. Reject linked/reparse paths and relative storage filenames.
+- Publish through a private same-directory temporary file and atomic rename, with bounded Windows sharing retries. Preserve originals and unknown replacements on errors. Atomic replacement does not promise fsync/power-loss durability.
+- Settings backup writes use exclusive create under the primary settings lock, never overwrite a conflicting backup. Use fixed diagnostics without raw paths/content; raw read/commit buffers are zeroized on drop.
+- Use an exclusive per-test directory under `.local/acceptance/test-storage-<case hash>`. The TS storage interoperability suite owns `.local/acceptance/rust-storage`. Preserve native real-profile and service-integration gates and keep Node/shell execution outside production storage.

@@ -1,18 +1,47 @@
 import { expect, it } from 'vitest'
-import { elicitationFields } from '../../src/client/elicitation-fields.ts'
+import { elicitationFields } from '../../src/client/elicitation-fields'
 
 it('preserves titled and fallback choices, descriptions and primitive defaults', () => {
-  const fields = elicitationFields({ type: 'object', required: ['text', 'flag', 'choices', 'number'], properties: {
-    text: { type: 'string', description: 'Explain' }, flag: { type: 'boolean' }, number: { type: 'number' },
-    choices: { type: 'array', items: { oneOf: [{ const: 'x', title: 'X' }, { const: 'y' }] } },
-    select: { type: 'string', enum: ['a', 'b'], enumNames: ['A'] },
-  } })
+  const fields = elicitationFields({
+    type: 'object',
+    required: ['text', 'flag', 'choices', 'number'],
+    properties: {
+      text: { type: 'string', description: 'Explain' },
+      flag: { type: 'boolean' },
+      number: { type: 'number' },
+      choices: { type: 'array', items: { oneOf: [{ const: 'x', title: 'X' }, { const: 'y' }] } },
+      select: { type: 'string', enum: ['a', 'b'], enumNames: ['A'] },
+    },
+  })
   expect(fields).toMatchObject([
-    { name: 'text', label: 'text', description: 'Explain', kind: 'text', initial: '', required: true },
+    {
+      name: 'text',
+      label: 'text',
+      description: 'Explain',
+      kind: 'text',
+      initial: '',
+      required: true,
+    },
     { name: 'flag', kind: 'boolean', initial: false },
     { name: 'number', kind: 'number', initial: undefined, integer: false },
-    { name: 'choices', kind: 'multi', initial: [], choices: [{ value: 'x', label: 'X' }, { value: 'y', label: 'y' }] },
-    { name: 'select', kind: 'select', initial: undefined, choices: [{ value: 'a', label: 'A' }, { value: 'b', label: 'b' }] },
+    {
+      name: 'choices',
+      kind: 'multi',
+      initial: [],
+      choices: [
+        { value: 'x', label: 'X' },
+        { value: 'y', label: 'y' },
+      ],
+    },
+    {
+      name: 'select',
+      kind: 'select',
+      initial: undefined,
+      choices: [
+        { value: 'a', label: 'A' },
+        { value: 'b', label: 'b' },
+      ],
+    },
   ])
 })
 

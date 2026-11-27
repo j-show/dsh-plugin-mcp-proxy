@@ -1,6 +1,6 @@
 /** Request-local association authority; inherited asynchronous work cannot reuse a closed request. */
 import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { EndpointId } from '@jshow/app-mcp-proxy/protocol'
+import type { EndpointId } from '@jshow/mcp-proxy-protocol'
 import { AsyncLocalStorage } from 'node:async_hooks'
 
 /** Exact Session/request pair admitted from one Web prompt envelope. */
@@ -33,10 +33,18 @@ export class ProxyAdmissions {
    * @param operation - original Web request delegation.
    * @returns the delegated operation's original outcome.
    */
-  async run<T>(endpoint: EndpointId, expected: () => PromptAdmissionId | undefined, operation: () => Promise<T>): Promise<T> {
+  async run<T>(
+    endpoint: EndpointId,
+    expected: () => PromptAdmissionId | undefined,
+    operation: () => Promise<T>,
+  ): Promise<T> {
     const admission: Admission = { endpoint, expected, open: true, claimed: false }
     return this.requests.run(admission, async () => {
-      try { return await operation() } finally { admission.open = false }
+      try {
+        return await operation()
+      } finally {
+        admission.open = false
+      }
     })
   }
 
@@ -47,7 +55,13 @@ export class ProxyAdmissions {
    */
   claim(identity: PromptAdmissionId): EndpointId | undefined {
     const admission = this.requests.getStore()
-    if (admission === undefined || !admission.open || admission.claimed || admission.expected() !== identity) return undefined
+    if (
+      admission === undefined ||
+      !admission.open ||
+      admission.claimed ||
+      admission.expected() !== identity
+    )
+      return undefined
     admission.claimed = true
     return admission.endpoint
   }

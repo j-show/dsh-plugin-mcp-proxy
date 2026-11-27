@@ -1,6 +1,8 @@
 node_modules/
 **/lib/
+**/dist/
 .artifacts/
+packages/*/.local/
 release/
 coverage/
 .review/

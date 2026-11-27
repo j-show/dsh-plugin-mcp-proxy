@@ -7,8 +7,7 @@ use std::{
 fn directory() -> Option<PathBuf> {
     #[cfg(windows)]
     {
-        return std::env::var_os("LOCALAPPDATA")
-            .map(|path| PathBuf::from(path).join("McpProxy/bootstrap"));
+        std::env::var_os("LOCALAPPDATA").map(|path| PathBuf::from(path).join("McpProxy/bootstrap"))
     }
     #[cfg(target_os = "macos")]
     {

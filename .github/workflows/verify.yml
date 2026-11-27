@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       mac_intel_runner:
-        description: 'Optional Mac x64 runner label for retry; empty keeps Intel DMG deferred'
+        description: "Optional Mac x64 runner label for retry; empty keeps Intel DMG deferred"
         required: false
-        default: ''
+        default: ""
         type: string
 permissions:
   contents: read
@@ -25,29 +25,39 @@ jobs:
       native_matrix: ${{ steps.native_matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
+      - name: Install native prerequisites for the full Rust test suite
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential pkg-config libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/mcp-proxy/src-tauri
+          cache-on-failure: true
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
       - uses: pnpm/action-setup@v4
         with:
-          version: 10.0.0
+          version: "11"
       - run: pnpm install --frozen-lockfile
+      - name: Build internal protocol prerequisite explicitly
+        run: pnpm build:protocol
       - name: Select native validation scope
         id: native_matrix
         env:
           MCP_PROXY_MAC_INTEL_RUNNER: ${{ inputs.mac_intel_runner }}
-        run: node --import tsx/esm scripts/ci-matrix.ts
+        run: node scripts/ci-matrix.mjs
       - run: pnpm verify
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: shared-${{ github.sha }}
           include-hidden-files: true
           path: |
-            .artifacts/shared/
-            packages/*/lib/
-            .artifacts/ci/native-matrix.json
-            .artifacts/ci/verification.json
-            .artifacts/ci/doctor-core.json
+            packages/mcp-proxy/dist/
+            packages/dsh-plugin/dist/
+            packages/mcp-proxy-protocol/dist/
+            logs/verify/native-matrix.json
+            logs/verify/verification.json
+            packages/mcp-proxy/.local/reports/doctor-core.json
             logs/verify/
           if-no-files-found: error
           retention-days: 7
@@ -56,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pnpm: ['11', '12']
+        pnpm: ["11", "12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,8 +76,10 @@ jobs:
         with:
           version: ${{ matrix.pnpm }}
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm test scripts/pnpm-compat.spec.ts scripts/development.spec.ts
+      - name: Build internal protocol prerequisite explicitly
+        run: pnpm build:protocol
+      - run: pnpm check:types
+      - run: pnpm --filter jshow-mcp-proxy test:ui tests/integration/development.spec.mjs tests/tooling/mcp-build-runtime.spec.mjs
   native:
     needs: shared
     strategy:
@@ -82,7 +94,7 @@ jobs:
           node-version-file: .node-version
       - uses: pnpm/action-setup@v4
         with:
-          version: '11'
+          version: "11"
       - name: Install Linux native dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential pkg-config libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb
@@ -107,8 +119,9 @@ jobs:
           name: native-${{ matrix.target }}-${{ github.sha }}
           include-hidden-files: true
           path: |
-            .artifacts/ci/
+            packages/mcp-proxy/.local/reports/
             logs/verify/
-            release/
+            packages/mcp-proxy/release/
+            packages/dsh-plugin/release/
           if-no-files-found: warn
           retention-days: 14

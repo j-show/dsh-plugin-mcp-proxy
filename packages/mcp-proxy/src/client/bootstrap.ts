@@ -1,3 +1,3 @@
-import { createTauriBridge } from './tauri-bridge.ts'
+import { createTauriBridge } from './tauri-bridge'
 window.mcpProxy = await createTauriBridge()
-await import('./renderer.ts')
+await import('./renderer')

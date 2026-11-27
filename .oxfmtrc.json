@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "endOfLine": "lf",
+  "ignorePatterns": [
+    "*",
+    "!*/",
+    "!*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+    "**/.local/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/release/**",
+    "**/lib/**",
+    "**/coverage/**",
+    "**/target/**",
+    "packages/mcp-proxy/src-tauri/generated/**",
+    "packages/mcp-proxy/src-tauri/gen/**"
+  ],
+  "embeddedLanguageFormatting": "off"
+}

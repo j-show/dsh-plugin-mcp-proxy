@@ -1,0 +1,58 @@
+{
+  "name": "@jshow/mcp-proxy-protocol",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Shared MCP proxy wire protocol, identity and invocation primitives",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/j-show/dsh-plugin-mcp-proxy.git",
+    "directory": "packages/mcp-proxy-protocol"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "default": "./dist/index.mjs"
+    },
+    "./activation": {
+      "import": {
+        "types": "./dist/activation.d.mts",
+        "default": "./dist/activation.mjs"
+      },
+      "require": {
+        "types": "./dist/activation.d.cts",
+        "default": "./dist/activation.cjs"
+      },
+      "default": "./dist/activation.mjs"
+    }
+  },
+  "engines": {
+    "node": ">=22.19 <23"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-brand": "0.1.6-alpha.2",
+    "ws": "^8.21.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/ws": "^8.18.1",
+    "typescript": "6.0.3",
+    "unplugin-dts": "1.1.2",
+    "vite": "8.3.6",
+    "vitest": "4.1.12"
+  }
+}

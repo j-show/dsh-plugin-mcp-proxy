@@ -2,29 +2,63 @@
 name = "mcp-proxy"
 version = "0.1.0"
 edition = "2021"
-license = "Apache-2.0 AND MIT"
+license = "MIT"
 publish = false
+default-run = "mcp-proxy"
+
+[lib]
+name = "mcp_proxy_runtime"
+path = "src/runtime/lib.rs"
 
 [[bin]]
 name = "mcp-proxy"
 path = "src/main.rs"
+required-features = ["desktop"]
+
+[[bin]]
+name = "mcp-proxy-uri"
+path = "src/uri_launcher.rs"
 
 [build-dependencies]
+sha2 = "0.10"
 tauri-build = { version = "=2.7.4", features = [] }
+serde_json = "1"
 
 [dependencies]
-tauri = { version = "=2.12.5", features = ["tray-icon", "image-png"] }
-tauri-plugin-single-instance = "=2.5.5"
-tauri-plugin-dialog = "=2.8.4"
+tauri = { version = "=2.12.5", features = ["tray-icon", "image-png"], optional = true }
+tauri-plugin-single-instance = { version = "=2.5.5", optional = true }
+tauri-plugin-dialog = { version = "=2.8.4", optional = true }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tokio = { version = "1", features = ["sync", "time"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+base64 = "=0.23.1"
+url = "=2.5.8"
+ed25519-dalek = { version = "=2.2.0", features = ["pkcs8", "pem", "rand_core"] }
+rand_core = { version = "=0.6.4", features = ["getrandom"] }
+ryu-js = "=1.0.2"
+zeroize = "=1.9.2"
+tokio = { version = "1", features = ["sync", "time", "rt-multi-thread", "macros", "io-util", "io-std", "net", "signal"] }
+tokio-util = { version = "=0.7.20", features = ["rt"] }
+futures-util = { version = "=0.3.34", features = ["sink"] }
+reqwest = { version = "=0.13.5", default-features = false, features = ["rustls-no-provider", "json", "stream", "system-proxy"] }
+tokio-tungstenite = { version = "=0.30.0", features = ["rustls-tls-native-roots"] }
+rustls = { version = "=0.23.41", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "=0.8.5"
+rustls-pemfile = "=2.2.0"
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
+dirs = "=7.0.0"
+jsonschema = { version = "=0.61.2", default-features = false }
 sys-locale = "0.3"
 sha2 = "0.10"
 dunce = "1"
+yaml-edit = "=0.3.6"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Pipes", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_Registry", "Win32_UI_Shell"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "=0.2.191"
 
 [features]
-custom-protocol = ["tauri/custom-protocol"]
+default = ["desktop"]
+desktop = ["dep:tauri", "dep:tauri-plugin-single-instance", "dep:tauri-plugin-dialog"]
+custom-protocol = ["desktop", "tauri/custom-protocol"]

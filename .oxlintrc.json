@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": {
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "warn"
+  },
+  "plugins": [
+    "oxc",
+    "typescript",
+    "unicorn"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "**/.local/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/release/**",
+    "**/lib/**",
+    "**/coverage/**",
+    "**/target/**",
+    "packages/mcp-proxy/src-tauri/generated/**",
+    "packages/mcp-proxy/src-tauri/gen/**"
+  ],
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ]
+  }
+}

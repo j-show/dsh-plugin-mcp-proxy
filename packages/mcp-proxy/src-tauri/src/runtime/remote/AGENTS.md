@@ -1,0 +1,8 @@
+# Native DSH channels
+
+- Bind identity proof to the exact canonical HTTPS origin. Keep TLS chain/name/time verification, Device/Bearer admission and validated upgrade paths; never log tickets, key material, headers or raw frames.
+- A channel owns its generation, invocation ledger, catalogs and callback replies. Effective routing is the channel identity + generation + remote invocation ID. Callbacks capture that owner and match id/parent/generation; never use GUI selection or a shared current connection.
+- Subscribe before reading the initial catalog from that receiver. Preserve updates during the first write. Install execution before processing frames following ready and complete startup only on catalog acceptance. Track acknowledgement per retained revision. Republishing an identical acknowledged revision preserves its existing pins. Retained revisions are immutable and bounded; reject unknown/retired pins and recheck the serving MCP incarnation after waiting.
+- Cache exact duplicate invocation outcomes without executing again; conflicting reuse closes only that channel. Cancellation/disconnect drops no owned work before its quarantine/join completes. Pool remains separately owned across channel reconnects.
+- Peer failure, heartbeat expiry, malformed/binary/oversized messages and ownership mismatches never trigger invocation replay. Keep cleanup observable on task panic and preserve original process ownership through the pool.
+- Public native TLS fixtures use a separate CA and CA:false server certificate. The old Node fixture using its CA as a server leaf is not a reason to relax native TLS verification.

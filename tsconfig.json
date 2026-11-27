@@ -1,24 +1,3 @@
 {
-  "extends": "./tsconfig.base.json",
-  "files": [],
-  "references": [
-    {
-      "path": "packages/mcp-proxy"
-    },
-    {
-      "path": "packages/mcp-proxy/modules/protocol"
-    },
-    {
-      "path": "packages/mcp-proxy/modules/local"
-    },
-    {
-      "path": "packages/mcp-proxy/modules/runtime"
-    },
-    {
-      "path": "packages/dsh-plugin"
-    },
-    {
-      "path": "scripts"
-    }
-  ]
+  "extends": "./scripts/tsconfig.json"
 }

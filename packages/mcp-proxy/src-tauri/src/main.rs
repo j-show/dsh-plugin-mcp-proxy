@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod bridge;
+mod development;
 mod diagnostics;
 mod integrity;
 mod supervisor_owner;
@@ -62,8 +63,8 @@ fn embedded_frontend(frontend: &Option<tauri::utils::config::FrontendDist>) -> b
         Some(tauri::utils::config::FrontendDist::Directory(_))
     )
 }
-fn navigation(url: &tauri::Url) -> bool {
-    let allowed = trusted_url(url);
+fn navigation(url: &tauri::Url, developer: bool) -> bool {
+    let allowed = trusted_url(url) || development::allowed(url, developer);
     if cfg!(debug_assertions) {
         let scheme = match url.scheme() {
             "http" => "http",
@@ -92,7 +93,11 @@ fn navigation(url: &tauri::Url) -> bool {
 }
 fn trusted(window: &WebviewWindow) -> Result<(), String> {
     if window.label() != "main"
-        || !trusted_url(&window.url().map_err(|_| "Unavailable desktop origin")?)
+        || !(trusted_url(&window.url().map_err(|_| "Unavailable desktop origin")?)
+            || development::allowed(
+                &window.url().map_err(|_| "Unavailable desktop origin")?,
+                development::enabled(window.app_handle().config()),
+            ))
     {
         return Err("Untrusted desktop sender".into());
     }
@@ -111,7 +116,7 @@ fn resources(app: &tauri::AppHandle) -> Result<PathBuf, Box<dyn std::error::Erro
         .parent()
         .ok_or("No executable directory")?
         .join("resources");
-    if local.join("desktop-host.mjs").is_file() {
+    if local.join("mcp-runtime.json").is_file() {
         return Ok(runtime_argument(&local));
     }
     #[cfg(target_os = "linux")]
@@ -119,13 +124,13 @@ fn resources(app: &tauri::AppHandle) -> Result<PathBuf, Box<dyn std::error::Erro
         let executable = std::env::current_exe()?;
         if let Some(prefix) = executable.parent().and_then(|path| path.parent()) {
             let path = prefix.join("lib/mcp-proxy/resources");
-            if path.join("desktop-host.mjs").is_file() {
+            if path.join("mcp-runtime.json").is_file() {
                 return Ok(path);
             }
         }
     }
     let path = app.path().resource_dir()?.join("resources");
-    if path.join("desktop-host.mjs").is_file() {
+    if path.join("mcp-runtime.json").is_file() {
         return Ok(runtime_argument(&path));
     }
     Err("Desktop resources unavailable".into())
@@ -143,7 +148,7 @@ fn launch_options(
     }
     Ok(
         json!({"resources":root,"executable":runtime_argument(&std::env::current_exe()?),"cwd":runtime_argument(&cwd),
-        "documents":runtime_argument(&app.path().document_dir().unwrap_or(app.path().home_dir()?.join("Documents"))),
+        "documents":runtime_argument(&if cfg!(debug_assertions) && std::env::var_os("MCP_PROXY_DEV_SETTINGS").is_some() { cwd.clone() } else { app.path().document_dir().unwrap_or(app.path().home_dir()?.join("Documents")) }),
         "args":args,"locale":sys_locale::get_locale().unwrap_or_else(||"en".into()),"registerProtocol":!cfg!(debug_assertions)}),
     )
 }
@@ -278,8 +283,33 @@ async fn desktop_confirm(
         .map_err(|_| "Confirmation unavailable".into())
 }
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    // Internal native roles inherit the launcher's already configured environment.
+    // They must not initialize a WebView or reapply a checkout-specific GUI profile.
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(code) = mcp_proxy_runtime::entry::dispatch(&args) {
+        std::process::exit(code);
+    }
+    let context = tauri::generate_context!();
+    if let Err(error) = development::configure(context.config()) {
+        eprintln!("{error}");
+        std::process::exit(1);
+    }
+    if cfg!(debug_assertions)
+        && !args
+            .iter()
+            .any(|arg| arg == "--config" || arg.starts_with("--config="))
+    {
+        if let Some(settings) = std::env::var_os("MCP_PROXY_DEV_SETTINGS") {
+            args.extend(["--config".into(), settings.to_string_lossy().into_owned()]);
+        }
+    }
     let admin = administrative(&args);
+    if !admin && development::enabled(context.config()) {
+        if let Err(error) = development::service_idle(mcp_proxy_runtime::control::address()) {
+            eprintln!("{error}");
+            std::process::exit(1);
+        }
+    }
     let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(ExitGate::default())
@@ -325,14 +355,10 @@ fn main() {
             if admin {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
-                    let mut command =
-                        Command::new(root.join("dsh/runtime").join(if cfg!(windows) {
-                            "node.exe"
-                        } else {
-                            "node"
-                        }));
+                    let mut command = Command::new(
+                        std::env::current_exe().expect("Native executable unavailable"),
+                    );
                     command
-                        .arg(root.join("desktop-host.mjs"))
                         .arg("--admin")
                         .arg(options.to_string())
                         .stdin(Stdio::null())
@@ -360,6 +386,7 @@ fn main() {
                 .iter()
                 .any(|arg| arg == "--start" || arg.starts_with("mcp-proxy:"));
             let bridge = Bridge::start(&root, app.handle().clone())?;
+            let developer = development::enabled(app.config());
             app.manage(bridge.clone());
             let mut window_builder =
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
@@ -367,7 +394,7 @@ fn main() {
                     .inner_size(1000.0, 750.0)
                     .min_inner_size(780.0, 560.0)
                     .visible(!hidden)
-                    .on_navigation(navigation);
+                    .on_navigation(move |url| navigation(url, developer));
             #[cfg(windows)]
             {
                 let local = std::env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA is required")?;
@@ -433,7 +460,7 @@ fn main() {
             });
             Ok(())
         })
-        .build(tauri::generate_context!());
+        .build(context);
     let application = match application {
         Ok(app) => app,
         Err(_) => {
@@ -470,8 +497,10 @@ mod tests {
     #[cfg(windows)]
     fn runtime_arguments_do_not_use_verbatim_windows_prefixes() {
         assert_eq!(
-            runtime_argument(std::path::Path::new(r"\\?\C:\application\desktop-host.mjs")),
-            PathBuf::from(r"C:\application\desktop-host.mjs")
+            runtime_argument(std::path::Path::new(
+                r"\\?\C:\application\resources\mcp-runtime.json"
+            )),
+            PathBuf::from(r"C:\application\resources\mcp-runtime.json")
         );
     }
     #[test]
@@ -498,11 +527,9 @@ mod tests {
                 serde_json::from_value::<tauri::utils::config::FrontendDist>(json!(value)).unwrap(),
             )
         };
-        assert!(embedded_frontend(&parse(
-            "../../../.artifacts/shared/desktop"
-        )));
+        assert!(embedded_frontend(&parse("../dist")));
         for value in [
-            r"D:\checkout\.artifacts\shared\desktop",
+            r"D:\checkout\packages\mcp-proxy\dist",
             "file:///tmp/desktop",
             "https://example.com/desktop",
         ] {
@@ -511,12 +538,12 @@ mod tests {
     }
     #[test]
     fn preserves_administrative_cli_dispatch() {
-        assert!(administrative(&vec![
+        assert!(administrative(&[
             "--config=a.json".into(),
             "--start".into()
         ]));
-        assert!(administrative(&vec!["--stop".into()]));
-        assert!(!administrative(&vec!["--start".into()]));
-        assert!(!administrative(&vec!["mcp-proxy://associate/test".into()]));
+        assert!(administrative(&["--stop".into()]));
+        assert!(!administrative(&["--start".into()]));
+        assert!(!administrative(&["mcp-proxy://associate/test".into()]));
     }
 }

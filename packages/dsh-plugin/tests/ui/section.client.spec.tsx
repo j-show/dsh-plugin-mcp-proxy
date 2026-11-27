@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { bindSnapshotSelector, makeTranslate } from './support/props.ts'
+import { bindSnapshotSelector, makeTranslate } from '../utils/ui/props'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { zh as common } from './support/common-zh.ts'
-import { ConnectionSection, type ConnectionSectionProps } from '../../src/client/ConnectionSection.tsx'
-import type { ConnectionState } from '../../src/client/controller.ts'
-import { zh } from '../../src/client/locales.ts'
+import common from '../utils/ui/common-zh.json'
+import { ConnectionSection, type ConnectionSectionProps } from '../../src/client/ConnectionSection'
+import type { ConnectionState } from '../../src/client/controller'
+import { zh } from '../../src/client/locales'
 
 afterEach(cleanup)
 function setup(state: ConnectionState) {
@@ -14,7 +14,11 @@ function setup(state: ConnectionState) {
   const connect = vi.fn(async () => {})
   const disconnect = vi.fn(async () => {})
   const refresh = vi.fn(async () => {})
-  const props = { useMcpProxyConnection: bindSnapshotSelector(store), connect, disconnect, refresh,
+  const props = {
+    useMcpProxyConnection: bindSnapshotSelector(store),
+    connect,
+    disconnect,
+    refresh,
     t: makeTranslate(zh, common),
   } as unknown as ConnectionSectionProps
   render(<ConnectionSection {...props} />)
@@ -38,7 +42,9 @@ it('shows confirmed services and a separate browser disassociation action', () =
 it('keeps activation pending with a manual protocol link and prevents duplicate connection gestures', () => {
   const uri = `mcp-proxy://associate/${'a'.repeat(43)}`
   setup({ phase: 'waiting', services: [], uri })
-  expect((screen.getByRole('button', { name: '连接这台电脑' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((screen.getByRole('button', { name: '连接这台电脑' }) as HTMLButtonElement).disabled).toBe(
+    true,
+  )
   expect(screen.getByRole('link', { name: '再次打开本机服务' }).getAttribute('href')).toBe(uri)
   expect(screen.queryByText('本机 MCP 已连接')).toBeNull()
 })

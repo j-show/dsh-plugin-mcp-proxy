@@ -2,33 +2,40 @@
   "name": "@jshow/dsh-plugin-mcp-proxy",
   "version": "0.1.0",
   "description": "Unified DSH installation and configuration entry for local MCP connectivity",
-  "type": "module",
-  "license": "Apache-2.0 AND MIT",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/j-show/dsh-plugin-mcp-proxy.git",
     "directory": "packages/dsh-plugin"
   },
-  "main": "lib/index.js",
-  "types": "lib/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
-      "types": "./lib/index.d.ts",
-      "default": "./lib/index.js"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "default": "./dist/index.mjs"
     },
-    "./package.json": "./package.json",
-    "./cordis.patch.yml": "./cordis.patch.yml",
-    "./client": "./lib/client.js"
+    "./client": {
+      "import": "./dist/client.mjs",
+      "require": "./dist/client.cjs",
+      "default": "./dist/client.browser.js"
+    }
   },
   "files": [
-    "lib/*.js",
-    "lib/*.js.map",
-    "lib/*.d.ts",
-    "cordis.patch.yml",
+    "dist",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "README.md",
-    "compat/*"
+    "cordis.patch.yml",
+    "compat/*",
+    "!dist/types/**",
+    "!dist/*.tsbuildinfo"
   ],
   "dsh": {
     "bundle": {
@@ -47,40 +54,53 @@
   "publishConfig": {
     "access": "public"
   },
+  "engines": {
+    "node": ">=22.19 <23"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "init:local": "node scripts/init-local/index.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:dsh": "node scripts/dev-dsh/index.mjs",
+    "build": "pnpm --sequential \"/^build:(server|client)$/\"",
+    "build:package": "node scripts/package/index.mjs",
+    "build:server": "vite build --configLoader runner --config vite.server.config.ts",
+    "build:client": "vite build --configLoader runner --config vite.client.config.ts",
+    "test": "vitest run",
+    "test:installer": "node tests/utils/install/index.mjs",
+    "test:startup": "node tests/utils/startup/index.mjs"
+  },
   "peerDependencies": {
     "@deepseek-ai/cordis": "4.0.2",
     "@deepseek-ai/cordis-plugin-loader": "1.0.3"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "0.1.6-alpha.2",
-    "zod": "^4.4.3",
-    "ws": "^8.21.0",
     "@deepseek-ai/cordis": "4.0.2",
+    "@deepseek-ai/cordis-plugin-loader": "1.0.3",
+    "@deepseek-ai/dsh-agent": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-atomic-write": "0.1.6-alpha.2",
-    "@modelcontextprotocol/client": "2.0.0",
-    "@deepseek-ai/dsh-session": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-attachment": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-brand": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-client-connection": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-credentials": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-host-webserver": "0.1.6-alpha.2",
-    "@deepseek-ai/schemastery": "3.18.2",
-    "@deepseek-ai/dsh-attachment": "0.1.6-alpha.2",
-    "@deepseek-ai/dsh-agent": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-llm": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-mcp-client": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-session": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-system-prompt": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-tools": "0.1.6-alpha.2",
-    "@deepseek-ai/dsh-client-connection": "0.1.6-alpha.2",
-    "@deepseek-ai/cordis-plugin-loader": "1.0.3"
+    "@deepseek-ai/schemastery": "3.18.2",
+    "@modelcontextprotocol/client": "2.0.0",
+    "ws": "^8.21.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.2",
-    "@types/ws": "^8.18.1",
-    "@deepseek-ai/cordis-plugin-loader": "1.0.3",
     "@deepseek-ai/cordis-plugin-include": "1.0.7",
-    "@deepseek-ai/dsh-credentials-local": "0.1.6-alpha.2",
+    "@deepseek-ai/cordis-plugin-loader": "1.0.3",
+    "@deepseek-ai/dsh": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-agent-loop": "0.1.6-alpha.2",
-    "@deepseek-ai/dsh-session-projection": "0.1.6-alpha.2",
-    "ws": "^8.21.0",
-    "@deepseek-ai/dsh-session": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-base": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-brand": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-client-connection": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-client-locale": "0.1.6-alpha.2",
@@ -90,8 +110,28 @@
     "@deepseek-ai/dsh-client-ui-renderer": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-client-ui-settings": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-client-ui-slots": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-credentials-local": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-session": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-session-projection": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-web-app": "0.1.6-alpha.2",
+    "@jshow/mcp-proxy-protocol": "workspace:*",
+    "@microsoft/api-extractor": "^7.60.1",
+    "@types/node": "22.20.5",
     "@types/react": "~18.3.1",
+    "@types/ws": "^8.18.1",
+    "execa": "10.2.1",
+    "js-yaml": "4.2.0",
+    "koffi": "3.3.7",
+    "lightningcss": "1.32.0",
+    "node-forge": "1.4.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "tsdown": "0.22.2",
+    "typescript": "6.0.3",
+    "unplugin-dts": "1.1.2",
+    "vite": "8.3.6",
+    "vitest": "4.1.12",
+    "ws": "^8.21.0",
+    "yaml": "2.9.1"
   }
 }

@@ -1,18 +1,14 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": ".",
-    "outDir": "../.artifacts/script-types",
-    "tsBuildInfoFile": "../.artifacts/scripts.tsbuildinfo"
+    "rootDir": "..",
+    "allowJs": true,
+    "noEmit": true
   },
   "include": [
-    "*.ts",
-    "*.json"
-  ],
-  "exclude": [
-    "*.spec.ts"
-  ],
-  "references": [
-    { "path": "../packages/mcp-proxy/tsconfig.json" }
+    "*.mjs",
+    "*.json",
+    "../packages/*/scripts/**/*.mjs",
+    "../packages/*/scripts/**/*.json"
   ]
 }

@@ -1,65 +1,56 @@
 {
-  "name": "@jshow/app-mcp-proxy",
+  "name": "jshow-mcp-proxy",
   "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "license": "Apache-2.0 AND MIT",
+  "description": "Native Tauri desktop MCP proxy",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/j-show/dsh-plugin-mcp-proxy.git",
     "directory": "packages/mcp-proxy"
   },
-  "description": "Deployment dependency closure for the local mcp-proxy dsh profile",
-  "files": [
-    "lib/*.js",
-    "lib/*.js.map",
-    "lib/*.d.ts",
-    "cordis.patch.yml",
-    "LICENSE",
-    "THIRD_PARTY_NOTICES.md",
-    "README.md",
-    "lib/mcp-proxy.exe",
-    "README.zh.md",
-    "settings.example.json"
-  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.19 <23",
+    "pnpm": ">=11"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "init:local": "node scripts/init/local.mjs",
+    "dev": "tauri dev --config .local/dev/package-dev.json",
+    "dev:ui": "vite",
+    "build": "node scripts/build/index.mjs host",
+    "build:ui": "vite build --configLoader runner",
+    "build:win": "node scripts/build/win.mjs win",
+    "build:win:32": "node scripts/build/win.mjs win-32",
+    "build:win:64": "node scripts/build/win.mjs win-64",
+    "build:mac": "node scripts/build/mac.mjs mac",
+    "build:mac:intel": "node scripts/build/mac.mjs mac-intel",
+    "build:mac:arm": "node scripts/build/mac.mjs mac-arm",
+    "build:linux": "node scripts/build/linux.mjs linux",
+    "test": "pnpm test:ui && pnpm test:rust",
+    "test:ui": "vitest run",
+    "test:product": "node scripts/acceptance/product.mjs",
+    "test:browser": "node scripts/acceptance/browser.mjs",
+    "test:rust": "cargo test --locked --manifest-path src-tauri/Cargo.toml",
+    "test:rust:core": "cargo test --locked --manifest-path src-tauri/Cargo.toml --lib --no-default-features",
+    "test:rust:interop": "node tests/utils/interop/run.mjs",
+    "test:rust:host": "node tests/utils/interop/verify-native-host.mjs"
+  },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.2",
-    "@types/ws": "^8.18.1",
-    "@modelcontextprotocol/server": "2.0.0",
-    "@modelcontextprotocol/node": "2.0.0",
-    "ws": "^8.21.0",
-    "@deepseek-ai/cordis-plugin-loader": "1.0.3",
-    "@deepseek-ai/cordis-plugin-include": "1.0.7",
-    "@deepseek-ai/dsh-app-boot": "0.1.6-alpha.2",
-    "koffi": "^3.1.0",
-    "tsdown": "^0.22.2",
-    "zod": "^4.4.3",
-    "@deepseek-ai/dsh": "0.1.6-alpha.2"
-  },
-  "dependencies": {
-    "@deepseek-ai/dsh-brand": "0.1.6-alpha.2",
-    "zod": "^4.4.3",
-    "ws": "^8.21.0",
-    "@deepseek-ai/cordis": "4.0.2",
-    "@deepseek-ai/dsh-subprocess": "0.1.6-alpha.2",
-    "@modelcontextprotocol/client": "2.0.0",
-    "@modelcontextprotocol/sdk": "1.29.0",
-    "@deepseek-ai/dsh-util-values": "0.1.6-alpha.2",
-    "@deepseek-ai/node-addon-system": "0.1.2",
-    "@deepseek-ai/dsh-atomic-write": "0.1.6-alpha.2",
-    "@deepseek-ai/dsh-win32-process": "0.1.6-alpha.2",
-    "@deepseek-ai/dsh-cmdline": "0.1.6-alpha.2",
-    "@deepseek-ai/dsh-credentials-local": "0.1.6-alpha.2",
-    "commander": "^15.0.0",
-    "@deepseek-ai/dsh-credentials": "0.1.6-alpha.2",
-    "@deepseek-ai/schemastery": "3.18.2",
     "@deepseek-ai/cordis-plugin-group": "1.0.2",
     "@deepseek-ai/cordis-plugin-include": "1.0.7",
     "@deepseek-ai/cordis-plugin-loader": "1.0.3",
     "@deepseek-ai/cosmokit": "1.8.3",
+    "@deepseek-ai/dsh": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-agent": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-app-boot": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-atomic-write": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-attachment": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-brand": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-cmdline": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-credentials": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-credentials-local": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-home-paths": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-host-plugin-inventory": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-http-proxy": "0.1.6-alpha.2",
@@ -73,53 +64,38 @@
     "@deepseek-ai/dsh-scope": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-session": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-session-projection": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-subprocess": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-system-prompt": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-timeout": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-tools": "0.1.6-alpha.2",
     "@deepseek-ai/dsh-typert-protocol": "0.1.6-alpha.2",
-    "@deepseek-ai/dsh-user-approval": "0.1.6-alpha.2"
+    "@deepseek-ai/dsh-user-approval": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-util-values": "0.1.6-alpha.2",
+    "@deepseek-ai/dsh-win32-process": "0.1.6-alpha.2",
+    "@deepseek-ai/node-addon-system": "0.1.2",
+    "@deepseek-ai/schemastery": "3.18.2",
+    "@jshow/dsh-plugin-mcp-proxy": "workspace:*",
+    "@jshow/mcp-proxy-protocol": "workspace:*",
+    "@modelcontextprotocol/client": "2.0.0",
+    "@modelcontextprotocol/node": "2.0.0",
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "@modelcontextprotocol/server": "2.0.0",
+    "@tauri-apps/api": "2.12.4",
+    "@tauri-apps/cli": "2.12.4",
+    "@types/node": "22.20.5",
+    "@types/react": "18.3.1",
+    "@types/react-dom": "18.3.7",
+    "@types/ws": "^8.18.1",
+    "commander": "^15.0.0",
+    "execa": "10.2.1",
+    "koffi": "^3.1.0",
+    "node-forge": "1.4.0",
+    "tsdown": "^0.22.2",
+    "typescript": "6.0.3",
+    "vite": "8.3.6",
+    "vitest": "4.1.12",
+    "ws": "^8.21.0",
+    "zod": "^4.4.3"
   },
-  "main": "lib/runtime.js",
-  "types": "lib/runtime.d.ts",
-  "exports": {
-    ".": {
-      "types": "./lib/runtime.d.ts",
-      "default": "./lib/runtime.js"
-    },
-    "./package.json": "./package.json",
-    "./cordis.patch.yml": "./cordis.patch.yml",
-    "./runtime": {
-      "types": "./lib/runtime.d.ts",
-      "default": "./lib/runtime.js"
-    },
-    "./runtime/startup": {
-      "types": "./lib/runtime-startup.d.ts",
-      "default": "./lib/runtime-startup.js"
-    },
-    "./runtime/desktop": {
-      "types": "./lib/runtime-desktop.d.ts",
-      "default": "./lib/runtime-desktop.js"
-    },
-    "./protocol": {
-      "types": "./lib/protocol.d.ts",
-      "default": "./lib/protocol.js"
-    },
-    "./protocol/activation": {
-      "types": "./lib/protocol-activation.d.ts",
-      "default": "./lib/protocol-activation.js"
-    },
-    "./local": {
-      "types": "./lib/local.d.ts",
-      "default": "./lib/local.js"
-    },
-    "./local/management": {
-      "types": "./lib/local-management.d.ts",
-      "default": "./lib/local-management.js"
-    }
-  },
-  "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    }
-  }
+  "private": true
 }

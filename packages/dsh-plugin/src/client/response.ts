@@ -5,7 +5,8 @@
  * @returns an object or a fixed parser error.
  */
 export function objectValue(value: unknown): Record<string, unknown> {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid association response')
+  if (value === null || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid association response')
   return value as Record<string, unknown>
 }
 
@@ -16,7 +17,11 @@ export function objectValue(value: unknown): Record<string, unknown> {
  * @param signal - request and plugin cancellation.
  * @returns decoded JSON object; errors never repeat the payload.
  */
-export async function responseObject(response: Response, limit: number, signal: AbortSignal): Promise<Record<string, unknown>> {
+export async function responseObject(
+  response: Response,
+  limit: number,
+  signal: AbortSignal,
+): Promise<Record<string, unknown>> {
   const reader = response.body?.getReader()
   if (reader === undefined) throw new Error('Missing association response')
   let cancelling: Promise<void> | undefined
@@ -35,7 +40,10 @@ export async function responseObject(response: Response, limit: number, signal: 
       const next = await reader.read()
       if (next.done) break
       bytes += next.value.byteLength
-      if (bytes > limit) { await reader.cancel(); throw new Error('Association response exceeds budget') }
+      if (bytes > limit) {
+        await reader.cancel()
+        throw new Error('Association response exceeds budget')
+      }
       chunks.push(next.value)
     }
   } finally {
@@ -46,8 +54,13 @@ export async function responseObject(response: Response, limit: number, signal: 
   signal.throwIfAborted()
   const value = new Uint8Array(bytes)
   let offset = 0
-  for (const chunk of chunks) { value.set(chunk, offset); offset += chunk.length }
-  try { return objectValue(JSON.parse(new TextDecoder().decode(value))) } catch (_error) {
+  for (const chunk of chunks) {
+    value.set(chunk, offset)
+    offset += chunk.length
+  }
+  try {
+    return objectValue(JSON.parse(new TextDecoder().decode(value)))
+  } catch (_error) {
     throw new Error('Invalid association response')
   }
 }

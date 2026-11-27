@@ -6,7 +6,8 @@ use std::{collections::BTreeSet, fs, path::Path};
 #[serde(rename_all = "camelCase")]
 struct Inventory {
     version: u32,
-    node_version: String,
+    backend: String,
+    target: String,
     files: Vec<Entry>,
 }
 #[derive(Deserialize)]
@@ -65,7 +66,10 @@ pub fn verify(root: &Path) -> Result<(), String> {
     }
     let inventory: Inventory =
         serde_json::from_slice(&bytes).map_err(|_| "Invalid runtime inventory")?;
-    if inventory.version != 1 || !inventory.node_version.starts_with("22.") {
+    if inventory.version != 2
+        || inventory.backend != "rust"
+        || Some(inventory.target.as_str()) != option_env!("MCP_PROXY_RUNTIME_TARGET")
+    {
         return Err("Unsupported runtime inventory".into());
     }
     let mut actual = BTreeSet::new();
@@ -81,6 +85,18 @@ pub fn verify(root: &Path) -> Result<(), String> {
     for entry in inventory.files {
         if !valid_path(&entry.path) {
             return Err("Invalid runtime path".into());
+        }
+        if ![
+            "mcp-proxy-uri.exe",
+            "connection-presets.json",
+            "LICENSE",
+            "THIRD_PARTY_NOTICES.md",
+        ]
+        .contains(&entry.path.as_str())
+            && !entry.path.starts_with("rust-licenses/")
+            && !entry.path.starts_with("frontend-licenses/")
+        {
+            return Err("Unexpected native resource".into());
         }
         let bytes = fs::read(root.join(entry.path)).map_err(|_| "Runtime file unavailable")?;
         if bytes.len() as u64 != entry.size
@@ -101,8 +117,6 @@ mod tests {
         ] {
             assert!(!valid_path(path));
         }
-        assert!(valid_path(
-            "dsh/node_modules/@jshow/app-mcp-proxy/lib/index.js"
-        ));
+        assert!(valid_path("rust-licenses/example-1.0/COPYING"));
     }
 }

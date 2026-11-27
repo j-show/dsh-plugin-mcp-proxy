@@ -1,0 +1,1026 @@
+{
+  "version": 1,
+  "note": "Public test data. Deterministic seed 0..31 is test-only; private keys are generated in memory, never stored.",
+  "identity": {
+    "challenge": {
+      "v": 1,
+      "kind": "challenge",
+      "origin": "https://dsh.example.test",
+      "generation": "generation:1",
+      "nonce": "nonce_1"
+    },
+    "registration": {
+      "v": 1,
+      "kind": "register",
+      "endpointId": "a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5",
+      "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAA6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=\n-----END PUBLIC KEY-----\n",
+      "signature": "cp0xcd8daqb4h4pQlS5pMsY0bDTCG1afZDB6-a5EQ_5_KVchXo08NLavs6q2b3Ky1fFdBZSRLwH_7rzB87NfAA"
+    },
+    "privatePemSha256": "b859bbad04b8b7cfb16533d1e3bfb1ae091adefddad8c7272b59380bae231841"
+  },
+  "catalogs": [
+    {
+      "value": {
+        "v": 1,
+        "kind": "catalog",
+        "revision": "r:1",
+        "services": [
+          {
+            "service": "files",
+            "incarnation": "inc:1",
+            "directory": "/workspace",
+            "roots": [
+              "file:///workspace"
+            ],
+            "serverInfo": {
+              "name": "fixture"
+            }
+          }
+        ],
+        "tools": [
+          {
+            "service": "files",
+            "name": "read",
+            "inputSchema": {
+              "type": "object",
+              "properties": {}
+            },
+            "_meta": {
+              "2": 4,
+              "10": 3,
+              "😀": 1,
+              "": 2,
+              " ": "中文\nquote\"",
+              "tiny": 1e-7,
+              "boundary": 0.000001,
+              "huge": 1e+21,
+              "zero": 0,
+              "fractional": 1.25
+            }
+          }
+        ]
+      },
+      "fingerprint": "9c0fcfbc7f6d5fe4a7ff3b61fe05d453dc0e1b34b55524f600e2ffd784185aa9"
+    }
+  ],
+  "admission": [
+    {
+      "json": "{\"v\":1,\"kind\":\"challenge\",\"origin\":\"https://dsh.example.test\",\"generation\":\"generation:1\",\"nonce\":\"nonce_1\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "challenge",
+        "generation": "generation:1",
+        "nonce": "nonce_1",
+        "origin": "https://dsh.example.test"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"challenge\",\"origin\":\"https://dsh.example.test\",\"generation\":\"generation:1\",\"nonce\":\"nonce_1\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"register\",\"endpointId\":\"a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5\",\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMCowBQYDK2VwAyEAA6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=\\n-----END PUBLIC KEY-----\\n\",\"signature\":\"cp0xcd8daqb4h4pQlS5pMsY0bDTCG1afZDB6-a5EQ_5_KVchXo08NLavs6q2b3Ky1fFdBZSRLwH_7rzB87NfAA\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "register",
+        "endpointId": "a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAA6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=\n-----END PUBLIC KEY-----\n",
+        "signature": "cp0xcd8daqb4h4pQlS5pMsY0bDTCG1afZDB6-a5EQ_5_KVchXo08NLavs6q2b3Ky1fFdBZSRLwH_7rzB87NfAA"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"register\",\"endpointId\":\"a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5\",\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMCowBQYDK2VwAyEAA6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=\\n-----END PUBLIC KEY-----\\n\",\"signature\":\"cp0xcd8daqb4h4pQlS5pMsY0bDTCG1afZDB6-a5EQ_5_KVchXo08NLavs6q2b3Ky1fFdBZSRLwH_7rzB87NfAA\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"ready\",\"endpointId\":\"a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5\",\"generation\":\"g1\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "ready",
+        "endpointId": "a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5",
+        "generation": "g1"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"ready\",\"endpointId\":\"a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5\",\"generation\":\"g1\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog\",\"revision\":\"r:1\",\"services\":[{\"service\":\"files\",\"incarnation\":\"inc:1\",\"directory\":\"/workspace\",\"roots\":[\"file:///workspace\"],\"serverInfo\":{\"name\":\"fixture\"}}],\"tools\":[{\"service\":\"files\",\"name\":\"read\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"_meta\":{\"2\":4,\"10\":3,\"😀\":1,\"\":2,\" \":\"中文\\nquote\\\"\",\"tiny\":1e-7,\"boundary\":0.000001,\"huge\":1e+21,\"zero\":0,\"fractional\":1.25}}]}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "catalog",
+        "revision": "r:1",
+        "services": [
+          {
+            "service": "files",
+            "serverInfo": {
+              "name": "fixture"
+            },
+            "incarnation": "inc:1",
+            "directory": "/workspace",
+            "roots": [
+              "file:///workspace"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "service": "files",
+            "name": "read",
+            "inputSchema": {
+              "type": "object",
+              "properties": {}
+            },
+            "_meta": {
+              "2": 4,
+              "10": 3,
+              "😀": 1,
+              "": 2,
+              " ": "中文\nquote\"",
+              "tiny": 1e-7,
+              "boundary": 0.000001,
+              "huge": 1e+21,
+              "zero": 0,
+              "fractional": 1.25
+            }
+          }
+        ]
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog\",\"revision\":\"r:1\",\"services\":[{\"service\":\"files\",\"incarnation\":\"inc:1\",\"directory\":\"/workspace\",\"roots\":[\"file:///workspace\"],\"serverInfo\":{\"name\":\"fixture\"}}],\"tools\":[{\"service\":\"files\",\"name\":\"read\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"_meta\":{\"2\":4,\"10\":3,\"😀\":1,\"\":2,\" \":\"中文\\nquote\\\"\",\"tiny\":1e-7,\"boundary\":0.000001,\"huge\":1e+21,\"zero\":0,\"fractional\":1.25}}],\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog-accepted\",\"revision\":\"r1\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "catalog-accepted",
+        "revision": "r1"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog-accepted\",\"revision\":\"r1\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog-rejected\",\"revision\":\"r1\",\"code\":\"invalid-catalog\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "catalog-rejected",
+        "revision": "r1",
+        "code": "invalid-catalog"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog-rejected\",\"revision\":\"r1\",\"code\":\"invalid-catalog\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog-rejected\",\"revision\":\"r1\",\"code\":\"conflict\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "catalog-rejected",
+        "revision": "r1",
+        "code": "conflict"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog-rejected\",\"revision\":\"r1\",\"code\":\"conflict\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog-rejected\",\"revision\":\"r1\",\"code\":\"unavailable\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "catalog-rejected",
+        "revision": "r1",
+        "code": "unavailable"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog-rejected\",\"revision\":\"r1\",\"code\":\"unavailable\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i1\",\"generation\":\"g1\",\"revision\":\"r1\",\"service\":\"files\",\"name\":\"read\",\"args\":{\"path\":\"中文😀\"},\"timeoutMs\":2147483647}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "invoke",
+        "id": "i1",
+        "generation": "g1",
+        "revision": "r1",
+        "service": "files",
+        "name": "read",
+        "args": {
+          "path": "中文😀"
+        },
+        "timeoutMs": 2147483647
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i1\",\"generation\":\"g1\",\"revision\":\"r1\",\"service\":\"files\",\"name\":\"read\",\"args\":{\"path\":\"中文😀\"},\"timeoutMs\":2147483647,\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"result\",\"id\":\"i1\",\"generation\":\"g1\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hello\"}],\"structuredContent\":null,\"isError\":false,\"_meta\":{},\"extension\":[1,true]}}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "result",
+        "id": "i1",
+        "generation": "g1",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "hello"
+            }
+          ],
+          "structuredContent": null,
+          "isError": false,
+          "_meta": {},
+          "extension": [
+            1,
+            true
+          ]
+        }
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"result\",\"id\":\"i1\",\"generation\":\"g1\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"hello\"}],\"structuredContent\":null,\"isError\":false,\"_meta\":{},\"extension\":[1,true]},\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i1\",\"generation\":\"g1\",\"code\":\"unavailable\",\"message\":\"\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "failure",
+        "id": "i1",
+        "generation": "g1",
+        "code": "unavailable",
+        "message": ""
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i1\",\"generation\":\"g1\",\"code\":\"unavailable\",\"message\":\"\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i1\",\"generation\":\"g1\",\"code\":\"failed\",\"message\":\"\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "failure",
+        "id": "i1",
+        "generation": "g1",
+        "code": "failed",
+        "message": ""
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i1\",\"generation\":\"g1\",\"code\":\"failed\",\"message\":\"\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i1\",\"generation\":\"g1\",\"code\":\"unknown\",\"message\":\"\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "failure",
+        "id": "i1",
+        "generation": "g1",
+        "code": "unknown",
+        "message": ""
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i1\",\"generation\":\"g1\",\"code\":\"unknown\",\"message\":\"\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i1\",\"generation\":\"g1\",\"code\":\"cancelled\",\"message\":\"\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "failure",
+        "id": "i1",
+        "generation": "g1",
+        "code": "cancelled",
+        "message": ""
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i1\",\"generation\":\"g1\",\"code\":\"cancelled\",\"message\":\"\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"cancel\",\"id\":\"i1\",\"generation\":\"g1\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "cancel",
+        "id": "i1",
+        "generation": "g1"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"cancel\",\"id\":\"i1\",\"generation\":\"g1\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"method\":\"sampling\",\"params\":{}}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "callback",
+        "id": "c1",
+        "parent": "i1",
+        "generation": "g1",
+        "method": "sampling",
+        "params": {}
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"method\":\"sampling\",\"params\":{},\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"method\":\"elicitation\",\"params\":{}}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "callback",
+        "id": "c1",
+        "parent": "i1",
+        "generation": "g1",
+        "method": "elicitation",
+        "params": {}
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"method\":\"elicitation\",\"params\":{},\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-cancel\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "callback-cancel",
+        "id": "c1",
+        "parent": "i1",
+        "generation": "g1"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-cancel\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-result\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"response\":{}}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "callback-result",
+        "id": "c1",
+        "parent": "i1",
+        "generation": "g1",
+        "response": {}
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-result\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"response\":{},\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"failed\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "callback-failure",
+        "id": "c1",
+        "parent": "i1",
+        "generation": "g1",
+        "code": "failed"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"failed\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"cancelled\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "callback-failure",
+        "id": "c1",
+        "parent": "i1",
+        "generation": "g1",
+        "code": "cancelled"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"cancelled\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"expired\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "callback-failure",
+        "id": "c1",
+        "parent": "i1",
+        "generation": "g1",
+        "code": "expired"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"expired\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"unsupported\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "callback-failure",
+        "id": "c1",
+        "parent": "i1",
+        "generation": "g1",
+        "code": "unsupported"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"unsupported\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"unknown\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "callback-failure",
+        "id": "c1",
+        "parent": "i1",
+        "generation": "g1",
+        "code": "unknown"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"callback-failure\",\"id\":\"c1\",\"parent\":\"i1\",\"generation\":\"g1\",\"code\":\"unknown\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"association\",\"requestId\":\"a1\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "association",
+        "requestId": "a1"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"association\",\"requestId\":\"a1\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"ping\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "ping"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"ping\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"pong\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "pong"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"pong\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"challenge\",\"origin\":\" \\thttps://dsh.example.test\\r\\n \",\"generation\":\"generation:1\",\"nonce\":\"nonce_1\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "challenge",
+        "generation": "generation:1",
+        "nonce": "nonce_1",
+        "origin": "https://dsh.example.test"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"challenge\",\"origin\":\" \\thttps://dsh.example.test\\r\\n \",\"generation\":\"generation:1\",\"nonce\":\"nonce_1\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"challenge\",\"origin\":\"﻿https://dsh.example.test\",\"generation\":\"generation:1\",\"nonce\":\"nonce_1\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "challenge",
+        "generation": "generation:1",
+        "nonce": "nonce_1",
+        "origin": "https://dsh.example.test"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"challenge\",\"origin\":\"﻿https://dsh.example.test\",\"generation\":\"generation:1\",\"nonce\":\"nonce_1\",\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog\",\"revision\":\"r:1\",\"services\":[{\"service\":\"files\",\"roots\":[\" \\tfile:///workspace\\r\\n \"]}],\"tools\":[{\"service\":\"files\",\"name\":\"read\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"_meta\":{\"2\":4,\"10\":3,\"😀\":1,\"\":2,\" \":\"中文\\nquote\\\"\",\"tiny\":1e-7,\"boundary\":0.000001,\"huge\":1e+21,\"zero\":0,\"fractional\":1.25}}]}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "catalog",
+        "revision": "r:1",
+        "services": [
+          {
+            "service": "files",
+            "roots": [
+              "file:///workspace"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "service": "files",
+            "name": "read",
+            "inputSchema": {
+              "type": "object",
+              "properties": {}
+            },
+            "_meta": {
+              "2": 4,
+              "10": 3,
+              "😀": 1,
+              "": 2,
+              " ": "中文\nquote\"",
+              "tiny": 1e-7,
+              "boundary": 0.000001,
+              "huge": 1e+21,
+              "zero": 0,
+              "fractional": 1.25
+            }
+          }
+        ]
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog\",\"revision\":\"r:1\",\"services\":[{\"service\":\"files\",\"roots\":[\" \\tfile:///workspace\\r\\n \"]}],\"tools\":[{\"service\":\"files\",\"name\":\"read\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"_meta\":{\"2\":4,\"10\":3,\"😀\":1,\"\":2,\" \":\"中文\\nquote\\\"\",\"tiny\":1e-7,\"boundary\":0.000001,\"huge\":1e+21,\"zero\":0,\"fractional\":1.25}}],\"unexpected\":\"reject\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i1\",\"generation\":\"g1\",\"revision\":\"r1\",\"service\":\"files\",\"name\":\"read\",\"args\":{\"path\":\"中文😀\"},\"timeoutMs\":0}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i1\",\"generation\":\"g1\",\"revision\":\"r1\",\"service\":\"files\",\"name\":\"read\",\"args\":{\"path\":\"中文😀\"},\"timeoutMs\":1.5}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i1\",\"generation\":\"g1\",\"revision\":\"r1\",\"service\":\"files\",\"name\":\"read\",\"args\":[],\"timeoutMs\":2147483647}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i1\",\"generation\":\"g1\",\"revision\":\"r1\",\"service\":\"bad/service\",\"name\":\"read\",\"args\":{\"path\":\"中文😀\"},\"timeoutMs\":2147483647}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog\",\"revision\":\"r:1\",\"services\":[{\"service\":\"files\",\"incarnation\":\"inc:1\",\"directory\":\"/workspace\",\"roots\":[\"file:///workspace\"],\"serverInfo\":{\"name\":\"fixture\"}},{\"service\":\"files\",\"incarnation\":\"inc:1\",\"directory\":\"/workspace\",\"roots\":[\"file:///workspace\"],\"serverInfo\":{\"name\":\"fixture\"}}],\"tools\":[{\"service\":\"files\",\"name\":\"read\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"_meta\":{\"2\":4,\"10\":3,\"😀\":1,\"\":2,\" \":\"中文\\nquote\\\"\",\"tiny\":1e-7,\"boundary\":0.000001,\"huge\":1e+21,\"zero\":0,\"fractional\":1.25}}]}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog\",\"revision\":\"r:1\",\"services\":[{\"service\":\"files\",\"incarnation\":\"inc:1\",\"directory\":\"/workspace\",\"roots\":[\"file:///workspace\"],\"serverInfo\":{\"name\":\"fixture\"}}],\"tools\":[{\"service\":\"files\",\"name\":\"read\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"_meta\":{\"2\":4,\"10\":3,\"😀\":1,\"\":2,\" \":\"中文\\nquote\\\"\",\"tiny\":1e-7,\"boundary\":0.000001,\"huge\":1e+21,\"zero\":0,\"fractional\":1.25}},{\"service\":\"files\",\"name\":\"read\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"_meta\":{\"2\":4,\"10\":3,\"😀\":1,\"\":2,\" \":\"中文\\nquote\\\"\",\"tiny\":1e-7,\"boundary\":0.000001,\"huge\":1e+21,\"zero\":0,\"fractional\":1.25}}]}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog\",\"revision\":\"r:1\",\"services\":[],\"tools\":[{\"service\":\"files\",\"name\":\"read\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}},\"_meta\":{\"2\":4,\"10\":3,\"😀\":1,\"\":2,\" \":\"中文\\nquote\\\"\",\"tiny\":1e-7,\"boundary\":0.000001,\"huge\":1e+21,\"zero\":0,\"fractional\":1.25}}]}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog\",\"revision\":\"r:1\",\"services\":[{\"service\":\"files\",\"incarnation\":\"inc:1\",\"directory\":\"/workspace\",\"roots\":[\"file:///workspace\"],\"serverInfo\":{\"name\":\"fixture\"}}],\"tools\":[{\"service\":\"files\",\"name\":\"read\",\"inputSchema\":[],\"_meta\":{\"2\":4,\"10\":3,\"😀\":1,\"\":2,\" \":\"中文\\nquote\\\"\",\"tiny\":1e-7,\"boundary\":0.000001,\"huge\":1e+21,\"zero\":0,\"fractional\":1.25}}]}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"challenge\",\"origin\":\"not a URL\",\"generation\":\"generation:1\",\"nonce\":\"nonce_1\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"challenge\",\"origin\":\"https://dsh.example.test\",\"generation\":\"generation:1\",\"nonce\":\"bad nonce\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"challenge\",\"origin\":\"https://dsh.example.test\",\"generation\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"nonce\":\"nonce_1\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"result\",\"id\":\"i1\",\"generation\":\"g1\",\"result\":{\"content\":[null]}}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"result\",\"id\":\"i1\",\"generation\":\"g1\",\"result\":{\"content\":[],\"isError\":null}}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{bad JSON",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1.0,\"kind\":\"ping\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "ping"
+      }
+    },
+    {
+      "json": "{\"v\":2,\"kind\":\"ping\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"ping\",\"kind\":\"pong\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "pong"
+      }
+    },
+    {
+      "json": "",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": " ",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "[]",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "null",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "false",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "0",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"ping\",}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1 \"kind\":\"ping\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":01,\"kind\":\"ping\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1e400,\"kind\":\"ping\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"ping\"} false",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"ping\",\"kind\":\"unknown\"}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"p\\u0069ng\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "ping"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i\",\"generation\":\"g\",\"revision\":\"r\",\"service\":\"s\",\"name\":\"n\",\"args\":{\"number\":-0},\"timeoutMs\":1}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "invoke",
+        "id": "i",
+        "generation": "g",
+        "revision": "r",
+        "service": "s",
+        "name": "n",
+        "args": {
+          "number": 0
+        },
+        "timeoutMs": 1
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i\",\"generation\":\"g\",\"revision\":\"r\",\"service\":\"s\",\"name\":\"n\",\"args\":{\"number\":9007199254740993},\"timeoutMs\":1}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "invoke",
+        "id": "i",
+        "generation": "g",
+        "revision": "r",
+        "service": "s",
+        "name": "n",
+        "args": {
+          "number": 9007199254740992
+        },
+        "timeoutMs": 1
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i\",\"generation\":\"g\",\"revision\":\"r\",\"service\":\"s\",\"name\":\"n\",\"args\":{\"number\":18446744073709551615},\"timeoutMs\":1}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "invoke",
+        "id": "i",
+        "generation": "g",
+        "revision": "r",
+        "service": "s",
+        "name": "n",
+        "args": {
+          "number": 18446744073709552000
+        },
+        "timeoutMs": 1
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i\",\"generation\":\"g\",\"revision\":\"r\",\"service\":\"s\",\"name\":\"n\",\"args\":{\"number\":1e-400},\"timeoutMs\":1}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "invoke",
+        "id": "i",
+        "generation": "g",
+        "revision": "r",
+        "service": "s",
+        "name": "n",
+        "args": {
+          "number": 0
+        },
+        "timeoutMs": 1
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i\",\"generation\":\"g\",\"revision\":\"r\",\"service\":\"s\",\"name\":\"n\",\"args\":{\"number\":1.2345678901234568e+300},\"timeoutMs\":1}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "invoke",
+        "id": "i",
+        "generation": "g",
+        "revision": "r",
+        "service": "s",
+        "name": "n",
+        "args": {
+          "number": 1.2345678901234568e+300
+        },
+        "timeoutMs": 1
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i\",\"generation\":\"g\",\"code\":\"failed\",\"message\":\"😀中文\"}",
+      "maxBytes": 0,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i\",\"generation\":\"g\",\"code\":\"failed\",\"message\":\"😀中文\"}",
+      "maxBytes": 88,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i\",\"generation\":\"g\",\"code\":\"failed\",\"message\":\"😀中文\"}",
+      "maxBytes": 89,
+      "accepted": true,
+      "value": {
+        "v": 1,
+        "kind": "failure",
+        "id": "i",
+        "generation": "g",
+        "code": "failed",
+        "message": "😀中文"
+      }
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"failure\",\"id\":\"i\",\"generation\":\"g\",\"code\":\"failed\",\"message\":\"\\ud800\"}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "expectedCanonical": "{\"code\":\"failed\",\"generation\":\"g\",\"id\":\"i\",\"kind\":\"failure\",\"message\":\"\\ud800\",\"v\":1}"
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"result\",\"id\":\"i\",\"generation\":\"g\",\"result\":{\"content\":[{\"text\":\"\\udfff\"}]}}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "expectedCanonical": "{\"generation\":\"g\",\"id\":\"i\",\"kind\":\"result\",\"result\":{\"content\":[{\"text\":\"\\udfff\"}]},\"v\":1}"
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i\",\"generation\":\"g\",\"revision\":\"r\",\"service\":\"s\",\"name\":\"n\",\"args\":{\"__proto__\":{\"removed\":1}},\"timeoutMs\":1}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "expectedCanonical": "{\"args\":{},\"generation\":\"g\",\"id\":\"i\",\"kind\":\"invoke\",\"name\":\"n\",\"revision\":\"r\",\"service\":\"s\",\"timeoutMs\":1,\"v\":1}"
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"catalog\",\"revision\":\"r\",\"services\":[{\"service\":\"s\"}],\"tools\":[{\"service\":\"s\",\"name\":\"n\",\"inputSchema\":{\"properties\":{\"__proto__\":{\"type\":\"string\"}}}}]}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "expectedCanonical": "{\"kind\":\"catalog\",\"revision\":\"r\",\"services\":[{\"service\":\"s\"}],\"tools\":[{\"inputSchema\":{\"properties\":{}},\"name\":\"n\",\"service\":\"s\"}],\"v\":1}"
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"ping\",\"__proto__\":{}}",
+      "maxBytes": 1048576,
+      "accepted": false
+    },
+    {
+      "json": "{\"v\":1,\"kind\":\"invoke\",\"id\":\"i\",\"generation\":\"g\",\"revision\":\"r\",\"service\":\"s\",\"name\":\"n\",\"args\":{\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]},\"timeoutMs\":1}",
+      "maxBytes": 1048576,
+      "accepted": true,
+      "expectedCanonical": "{\"args\":{\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]},\"generation\":\"g\",\"id\":\"i\",\"kind\":\"invoke\",\"name\":\"n\",\"revision\":\"r\",\"service\":\"s\",\"timeoutMs\":1,\"v\":1}"
+    }
+  ],
+  "pairing": {
+    "v": 1,
+    "kind": "challenge",
+    "origin": "https://dsh.example.test",
+    "generation": "pairing",
+    "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "activation": [
+    {
+      "uri": "mcp-proxy://associate/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "accepted": true,
+      "value": {
+        "kind": "legacy",
+        "requestId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "uri": "mcp-proxy://associate/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA?v=2&origin=https%3A%2F%2Fdsh.example.test",
+      "accepted": true,
+      "value": {
+        "kind": "pair",
+        "requestId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "origin": "https://dsh.example.test"
+      }
+    },
+    {
+      "uri": "mcp-proxy://associate/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA?v=2&origin=http%3A%2F%2Fdsh.example.test",
+      "accepted": false
+    },
+    {
+      "uri": "mcp-proxy://associate:8080/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "accepted": false
+    },
+    {
+      "uri": "mcp-proxy://ASSOCIATE/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "accepted": false
+    },
+    {
+      "uri": "mcp-proxy://user@associate/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "accepted": false
+    },
+    {
+      "uri": "mcp-proxy://associate/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA#secret",
+      "accepted": false
+    },
+    {
+      "uri": "mcp-proxy://associate/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA?v=2&v=2&origin=https%3A%2F%2Fdsh.example.test",
+      "accepted": false
+    },
+    {
+      "uri": "mcp-proxy://associate/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA?v=2&origin=https%3A%2F%2Fdsh.example.test%3A443",
+      "accepted": false
+    },
+    {
+      "uri": "mcp-proxy://associate/invalid",
+      "accepted": false
+    }
+  ]
+}

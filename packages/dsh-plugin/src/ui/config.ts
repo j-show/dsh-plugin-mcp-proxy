@@ -1,6 +1,6 @@
 /** Shared schema for Host UI settings and browser bootstrap defaults. */
 import z from '@deepseek-ai/schemastery'
-import type { ProxyUiConfig } from './types.ts'
+import type { ProxyUiConfig } from './types'
 
 /** Association polling, request and complete-response budgets. */
 export const Config: z<ProxyUiConfig> = z.object({

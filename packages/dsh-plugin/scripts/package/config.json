@@ -1,0 +1,25 @@
+{
+  "output": "release",
+  "requiredFiles": [
+    "dist/index.mjs",
+    "dist/index.cjs",
+    "dist/index.d.mts",
+    "dist/index.d.cts",
+    "dist/client.mjs",
+    "dist/client.cjs",
+    "dist/client.browser.js",
+    "cordis.patch.yml",
+    "LICENSE"
+  ],
+  "bundledDependencies": ["js-yaml", "execa"],
+  "noticeFiles": ["LICENSE", "THIRD_PARTY_NOTICES.md"],
+  "installerBuild": {
+    "format": ["esm"],
+    "platform": "node",
+    "target": "es2024",
+    "dts": false,
+    "sourcemap": false,
+    "clean": false,
+    "outputOptions": { "entryFileNames": "install.mjs" }
+  }
+}

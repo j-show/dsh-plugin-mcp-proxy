@@ -1,0 +1,11 @@
+{
+  "version": "0.1.6-alpha.2",
+  "sessionPackage": "@deepseek-ai/dsh-session",
+  "patchFile": "dsh-session-0.1.6-alpha.2.patch",
+  "sessionEvents": [
+    "mcp-proxy/input",
+    "mcp-proxy/turn",
+    "mcp-proxy/sampling",
+    "mcp-proxy/elicitation"
+  ]
+}

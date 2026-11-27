@@ -1,0 +1,14 @@
+- insert:
+    - id: mcp-proxy-startup
+      name: "jshow-mcp-proxy/lib/startup.js"
+    - id: mcp-proxy-credentials
+      name: "@deepseek-ai/dsh-credentials-local"
+      inject: [mcpProxyStartup]
+      config:
+        path: !!js ctx.mcpProxyStartup.identityFile
+        watch: false
+    - id: mcp-proxy-runtime
+      name: "jshow-mcp-proxy/lib/index.js"
+      inject: [mcpProxyStartup]
+      config:
+        settingsFile: !!js ctx.mcpProxyStartup.settingsFile

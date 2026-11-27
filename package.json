@@ -2,44 +2,43 @@
   "name": "dsh-plugin-mcp-proxy",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "license": "Apache-2.0 AND MIT",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/j-show/dsh-plugin-mcp-proxy.git"
   },
   "engines": {
     "node": ">=22.19 <23",
-    "pnpm": ">=10"
+    "pnpm": ">=11"
   },
+  "type": "module",
   "scripts": {
-    "dev:doctor": "node --import tsx/esm scripts/tasks.ts dev doctor",
-    "dev:init": "node --import tsx/esm scripts/tasks.ts dev init",
-    "dev:build": "node --import tsx/esm scripts/tasks.ts dev build",
-    "dev:server": "node --import tsx/esm scripts/tasks.ts dev server",
-    "dev:runtime": "node --import tsx/esm scripts/tasks.ts dev runtime",
-    "dev:desktop": "node --import tsx/esm scripts/tasks.ts dev desktop",
-    "dev:check": "node --import tsx/esm scripts/tasks.ts dev check",
-    "dev:associate": "node --import tsx/esm scripts/tasks.ts dev associate",
-    "build:mcp-proxy": "node --import tsx/esm scripts/tasks.ts app host",
-    "build:mcp-plugin": "node --import tsx/esm scripts/tasks.ts plugin",
-    "typecheck": "node --import tsx/esm scripts/tasks.ts typecheck",
-    "test": "node --import tsx/esm scripts/tasks.ts test",
-    "test:product": "node --import tsx/esm scripts/tasks.ts product",
-    "test:browser": "node --import tsx/esm scripts/tasks.ts browser",
-    "test:unit": "node --import tsx/esm scripts/tasks.ts test",
-    "build:shared": "node --import tsx/esm scripts/tasks.ts shared",
-    "build:win:32": "node --import tsx/esm scripts/tasks.ts app win-32",
-    "build:win:64": "node --import tsx/esm scripts/tasks.ts app win-64",
-    "build:win": "node --import tsx/esm scripts/tasks.ts app win",
-    "build:mac:intel": "node --import tsx/esm scripts/tasks.ts app mac-intel",
-    "build:mac:arm": "node --import tsx/esm scripts/tasks.ts app mac-arm",
-    "build:mac": "node --import tsx/esm scripts/tasks.ts app mac",
-    "build:linux": "node --import tsx/esm scripts/tasks.ts app linux",
-    "test:rust": "node --import tsx/esm scripts/tasks.ts rust-test",
-    "verify": "node --import tsx/esm scripts/tasks.ts verify",
-    "postinstall": "node scripts/pnpm-lock-compat.mjs",
-    "test:installer": "node --import tsx/esm scripts/tasks.ts installer"
+    "init:local": "pnpm -r --workspace-concurrency=1 init:local",
+    "prebuild": "pnpm clean && pnpm build:protocol",
+    "clean": "pnpm -r --workspace-concurrency=1 clean",
+    "dev:plugin": "pnpm -F @jshow/dsh-plugin-mcp-proxy dev",
+    "dev:plugin:dsh": "pnpm -F @jshow/dsh-plugin-mcp-proxy dev:dsh",
+    "dev:app": "pnpm -F jshow-mcp-proxy dev",
+    "build": "pnpm --sequential \"/^build:(plugin|app)$/\"",
+    "build:protocol": "pnpm -F @jshow/mcp-proxy-protocol build",
+    "build:plugin": "pnpm -F @jshow/dsh-plugin-mcp-proxy build:package",
+    "build:app": "pnpm -F jshow-mcp-proxy build",
+    "build:app:win": "pnpm -F jshow-mcp-proxy build:win",
+    "build:app:win:32": "pnpm -F jshow-mcp-proxy build:win:32",
+    "build:app:win:64": "pnpm -F jshow-mcp-proxy build:win:64",
+    "build:app:mac": "pnpm -F jshow-mcp-proxy build:mac",
+    "build:app:mac:intel": "pnpm -F jshow-mcp-proxy build:mac:intel",
+    "build:app:mac:arm": "pnpm -F jshow-mcp-proxy build:mac:arm",
+    "build:app:linux": "pnpm -F jshow-mcp-proxy build:linux",
+    "check": "pnpm --sequential \"/^check:(types|lint|fmt)$/\"",
+    "check:fix": "pnpm --sequential \"/^check:(lint|fmt):fix$/\"",
+    "check:types": "pnpm -r --workspace-concurrency=1 exec tsc --noEmit && tsc --noEmit",
+    "check:lint": "oxlint",
+    "check:lint:fix": "oxlint --fix",
+    "check:fmt": "oxfmt --check",
+    "check:fmt:fix": "oxfmt --write",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "verify": "node scripts/verify.mjs"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.2",
@@ -93,66 +92,15 @@
     "execa": "^10.0.0",
     "js-yaml": "^4.2.0",
     "jsdom": "29.1.1",
+    "koffi": "3.3.7",
     "lightningcss": "^1.32.0",
     "node-forge": "1.4.3",
+    "oxfmt": "0.79.0",
+    "oxlint": "1.94.0",
     "react": "^18.2.0",
     "tsdown": "^0.22.2",
-    "tsx": "^4.22.4",
     "typescript": "^6.0.3",
+    "vite": "8.3.6",
     "vitest": "^4.1.8"
-  },
-  "pnpm": {
-    "packageExtensions": {
-      "@deepseek-ai/dsh-client-store@0.1.6-alpha.2": {
-        "dependencies": {
-          "zustand": "~4.4.7",
-          "immer": "^10.1.1"
-        }
-      },
-      "@deepseek-ai/dsh-agent-loop@0.1.6-alpha.2": {
-        "dependencies": {
-          "@deepseek-ai/dsh-session-persistence": "0.1.6-alpha.2"
-        }
-      },
-      "@deepseek-ai/dsh-client-ui-primitives@0.1.6-alpha.2": {
-        "dependencies": {
-          "react": "^18.2.0",
-          "clsx": "^2.0.0",
-          "diff": "^9.0.0",
-          "react-dom": "^18.2.0",
-          "anser": "^2.3.5",
-          "katex": "^0.16.47",
-          "micromark-core-commonmark": "^2.0.3",
-          "micromark-util-character": "^2.1.1",
-          "micromark-util-classify-character": "^2.0.1",
-          "micromark-util-symbol": "^2.0.1",
-          "micromark-util-types": "^2.0.2",
-          "shiki": "^4.3.1",
-          "@shikijs/langs": "^4.3.1",
-          "micromark-factory-space": "^2.0.1",
-          "micromark-extension-math": "^3.1.0",
-          "mdast-util-from-markdown": "^2.0.3",
-          "mdast-util-gfm": "^3.1.0",
-          "mdast-util-math": "^3.0.0",
-          "micromark-extension-gfm": "^3.0.0",
-          "micromark-util-sanitize-uri": "^2.0.1",
-          "simple-icons": "16.31.0"
-        }
-      }
-    },
-    "patchedDependencies": {
-      "@deepseek-ai/dsh-session@0.1.6-alpha.2": "packages/dsh-plugin/compat/dsh-session-0.1.6-alpha.2.patch",
-      "@deepseek-ai/dsh-win32-process@0.1.6-alpha.2": "packages/dsh-plugin/compat/dsh-win32-process-0.1.6-alpha.2.patch"
-    },
-    "supportedArchitectures": {
-      "os": [
-        "current"
-      ],
-      "cpu": [
-        "x64",
-        "ia32",
-        "arm64"
-      ]
-    }
   }
 }

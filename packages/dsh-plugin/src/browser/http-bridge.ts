@@ -40,7 +40,10 @@ export async function bridge(
   const url = new URL(req.url ?? '/', 'http://dsh.internal')
   const method = req.method ?? 'GET'
   const headers = Object.fromEntries(
-    Object.entries(req.headers).filter(([, value]) => typeof value === 'string') as [string, string][],
+    Object.entries(req.headers).filter(([, value]) => typeof value === 'string') as [
+      string,
+      string,
+    ][],
   )
   const bodyMode = apiHandler.requestBodyMode({ method, url })
   let request: Request
@@ -68,7 +71,7 @@ export async function bridge(
     request = new Request(url, {
       method,
       headers,
-      ...chunks.length > 0 ? { body: Buffer.concat(chunks) } : {},
+      ...(chunks.length > 0 ? { body: Buffer.concat(chunks) } : {}),
       signal: abort.signal,
     })
   } else {
@@ -87,7 +90,10 @@ export async function bridge(
   }
   const requestUnread = bodyMode === 'streaming' && !req.readableEnded
   const responseHeaders = Object.fromEntries(response.headers.entries())
-  res.writeHead(response.status, requestUnread ? { ...responseHeaders, connection: 'close' } : responseHeaders)
+  res.writeHead(
+    response.status,
+    requestUnread ? { ...responseHeaders, connection: 'close' } : responseHeaders,
+  )
   if (response.body === null) {
     res.end()
     if (requestUnread) req.destroy()

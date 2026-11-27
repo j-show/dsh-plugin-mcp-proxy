@@ -1,0 +1,554 @@
+[
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": true
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "﻿https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": true
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "web",
+          "transport": "streamable-http",
+          "url": "﻿https://mcp.example.test/mcp"
+        }
+      ],
+      "servers": []
+    },
+    "accepted": true
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": []
+    },
+    "accepted": true
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": []
+    },
+    "accepted": true
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture-command"
+        },
+        {
+          "service": "web",
+          "transport": "streamable-http",
+          "url": "https://mcp.example.test/mcp"
+        },
+        {
+          "service": "legacy",
+          "transport": "sse",
+          "url": "https://mcp.example.test/mcp"
+        }
+      ],
+      "servers": []
+    },
+    "accepted": true
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        },
+        {
+          "id": "legacy",
+          "origin": "https://legacy.example.test",
+          "mode": "legacy",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true,
+          "credentialRef": "LEGACY_KEY",
+          "caFile": "../ca.pem",
+          "upgradePath": "/custom/path"
+        }
+      ]
+    },
+    "accepted": true
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture-command",
+          "args": [
+            "a",
+            "b"
+          ],
+          "env": {
+            "FIXTURE": "not-a-secret"
+          },
+          "cwd": "",
+          "roots": []
+        }
+      ],
+      "servers": []
+    },
+    "accepted": true
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [],
+      "unexpected": true
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 1,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "",
+      "services": [],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture-command"
+        },
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture-command"
+        }
+      ],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "bad/name",
+          "transport": "stdio",
+          "command": "fixture-command"
+        }
+      ],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture-command",
+          "cwd": null
+        }
+      ],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture-command",
+          "roots": null
+        }
+      ],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture-command",
+          "env": {
+            "FIXTURE": 1
+          }
+        }
+      ],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture-command",
+          "args": [
+            1
+          ]
+        }
+      ],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": ""
+        }
+      ],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "web",
+          "transport": "streamable-http",
+          "url": "file:///tmp/mcp"
+        }
+      ],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [
+        {
+          "service": "web",
+          "transport": "streamable-http",
+          "url": "https://user:pass@mcp.example.test"
+        }
+      ],
+      "servers": []
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        },
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        },
+        {
+          "id": "other",
+          "origin": "https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        },
+        {
+          "id": "other",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "both",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "legacy",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test/",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test:443",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "PATH-KEY",
+          "enabled": true
+        }
+      ]
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true,
+          "caFile": null
+        }
+      ]
+    },
+    "accepted": false
+  },
+  {
+    "value": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "identity.yaml",
+      "services": [],
+      "servers": [
+        {
+          "id": "dsh_1",
+          "origin": "https://dsh.example.test",
+          "mode": "device",
+          "identityRef": "DEVICE_KEY",
+          "enabled": true,
+          "upgradePath": "/"
+        }
+      ]
+    },
+    "accepted": false
+  }
+]

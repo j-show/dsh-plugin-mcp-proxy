@@ -1,0 +1,1652 @@
+[
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "../work/./data",
+          "roots": [
+            "../work/./data",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "../work/./data"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "D:\\fixture\\work\\data",
+          "roots": [
+            "D:\\fixture\\work\\data",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "D:\\fixture\\work\\data",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "/absolute/a/../b",
+          "roots": [
+            "/absolute/a/../b",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "/absolute/a/../b"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "D:\\absolute\\b",
+          "roots": [
+            "D:\\absolute\\b",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "D:\\absolute\\b",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "//server/a/../b",
+          "roots": [
+            "//server/a/../b",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "//server/a/../b"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "\\\\server\\a\\b",
+          "roots": [
+            "\\\\server\\a\\b",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "\\\\server\\a\\b",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "../../../data",
+          "roots": [
+            "../../../data",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "../../../data"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "D:\\data",
+          "roots": [
+            "D:\\data",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "D:\\data",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "a\\b",
+          "roots": [
+            "a\\b",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "a\\b"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "D:\\fixture\\workspace\\a\\b",
+          "roots": [
+            "D:\\fixture\\workspace\\a\\b",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "D:\\fixture\\config\\a\\b",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "./",
+          "roots": [
+            "./",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "./"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "D:\\fixture\\config",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "/",
+          "roots": [
+            "/",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "/"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "D:\\",
+          "roots": [
+            "D:\\",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "D:\\",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "a/../../../../..",
+          "roots": [
+            "a/../../../../..",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "a/../../../../.."
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "D:\\",
+          "roots": [
+            "D:\\",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "D:\\",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "./目录/../文件",
+          "roots": [
+            "./目录/../文件",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "./目录/../文件"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "D:\\fixture\\workspace\\文件",
+          "roots": [
+            "D:\\fixture\\workspace\\文件",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "D:\\fixture\\config\\文件",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "posix",
+    "parent": "/fixture/config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "",
+          "roots": [
+            "",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "./ca.pem"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "D:\\fixture\\workspace",
+      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace",
+            "D:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "D:\\fixture\\workspace",
+          "roots": [
+            "D:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "D:\\fixture\\config\\ca.pem",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "../work/./data",
+          "roots": [
+            "../work/./data",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "../work/./data"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "C:\\fixture\\work\\data",
+          "roots": [
+            "C:\\fixture\\work\\data",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\fixture\\work\\data",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "C:\\fixture\\a\\..\\b",
+          "roots": [
+            "C:\\fixture\\a\\..\\b",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\fixture\\a\\..\\b"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "C:\\fixture\\b",
+          "roots": [
+            "C:\\fixture\\b",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\fixture\\b",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "\\root\\..\\data",
+          "roots": [
+            "\\root\\..\\data",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "\\root\\..\\data"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "C:\\data",
+          "roots": [
+            "C:\\data",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\data",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "\\\\server\\share\\a\\..\\b",
+          "roots": [
+            "\\\\server\\share\\a\\..\\b",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "\\\\server\\share\\a\\..\\b"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "\\\\server\\share\\b",
+          "roots": [
+            "\\\\server\\share\\b",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "\\\\server\\share\\b",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "C:relative",
+          "roots": [
+            "C:relative",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:relative"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "C:\\fixture\\workspace\\relative",
+          "roots": [
+            "C:\\fixture\\workspace\\relative",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\fixture\\config\\relative",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "c:relative",
+          "roots": [
+            "c:relative",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "c:relative"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "c:\\fixture\\workspace\\relative",
+          "roots": [
+            "c:\\fixture\\workspace\\relative",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "c:\\fixture\\config\\relative",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "C:\\",
+          "roots": [
+            "C:\\",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "C:\\",
+          "roots": [
+            "C:\\",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "\\\\server\\share",
+          "roots": [
+            "\\\\server\\share",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "\\\\server\\share"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "\\\\server\\share\\",
+          "roots": [
+            "\\\\server\\share\\",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "\\\\server\\share\\",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "//server/share/a",
+          "roots": [
+            "//server/share/a",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "//server/share/a"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "\\\\server\\share\\a",
+          "roots": [
+            "\\\\server\\share\\a",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "\\\\server\\share\\a",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "a/../../../../..",
+          "roots": [
+            "a/../../../../..",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "a/../../../../.."
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "C:\\",
+          "roots": [
+            "C:\\",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "./目录/../文件",
+          "roots": [
+            "./目录/../文件",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "./目录/../文件"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "C:\\fixture\\workspace\\文件",
+          "roots": [
+            "C:\\fixture\\workspace\\文件",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\fixture\\config\\文件",
+          "mode": "device"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "win32",
+    "parent": "C:\\fixture\\config",
+    "input": {
+      "version": 2,
+      "directory": "../workspace",
+      "identityFile": "./identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "transport": "stdio",
+          "command": "fixture",
+          "cwd": "",
+          "roots": [
+            "",
+            "../root"
+          ]
+        },
+        {
+          "service": "web",
+          "transport": "sse",
+          "url": " \thttps://mcp.example.test/mcp\r\n "
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": " \thttps://dsh.example.test\r\n ",
+          "mode": "device",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "./ca.pem"
+        }
+      ]
+    },
+    "expected": {
+      "version": 2,
+      "directory": "C:\\fixture\\workspace",
+      "identityFile": "C:\\fixture\\config\\identity.yaml",
+      "services": [
+        {
+          "service": "files",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace",
+            "C:\\fixture\\root"
+          ],
+          "transport": "stdio",
+          "command": "fixture",
+          "args": [],
+          "env": {}
+        },
+        {
+          "service": "web",
+          "url": "https://mcp.example.test/mcp",
+          "headers": {},
+          "transport": "sse",
+          "cwd": "C:\\fixture\\workspace",
+          "roots": [
+            "C:\\fixture\\workspace"
+          ]
+        }
+      ],
+      "servers": [
+        {
+          "id": "dsh",
+          "origin": "https://dsh.example.test",
+          "enabled": true,
+          "identityRef": "FIXTURE",
+          "caFile": "C:\\fixture\\config\\ca.pem",
+          "mode": "device"
+        }
+      ]
+    }
+  }
+]

@@ -20,6 +20,7 @@ pub struct Bridge {
     pending: Mutex<HashMap<u64, oneshot::Sender<Reply>>>,
     sequence: AtomicU64,
     closing: AtomicBool,
+    supervisor_done: AtomicBool,
     pub state: Mutex<Option<Value>>,
     _child: Mutex<Child>,
     owner: Arc<super::supervisor_owner::SupervisorOwner>,
@@ -28,16 +29,10 @@ pub struct Bridge {
 }
 impl Bridge {
     pub fn start(resources: &Path, app: AppHandle) -> Result<Arc<Self>, String> {
-        let node =
-            resources
-                .join("dsh/runtime")
-                .join(if cfg!(windows) { "node.exe" } else { "node" });
-        let mut command = Command::new(node);
-        if cfg!(debug_assertions) && std::env::var_os("MCP_PROXY_INSPECT").is_some() {
-            command.arg("--inspect=127.0.0.1:9231");
-        }
+        let mut command =
+            Command::new(std::env::current_exe().map_err(|_| "Native executable unavailable")?);
         command
-            .arg(resources.join("desktop-host.mjs"))
+            .arg("--desktop-host")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(
@@ -50,11 +45,11 @@ impl Bridge {
             use std::os::windows::process::CommandExt;
             command.creation_flags(0x08000000);
         }
-        super::supervisor_owner::SupervisorOwner::prepare(&mut command);
+        super::supervisor_owner::SupervisorOwner::prepare_session(&mut command);
         let mut child = command
             .spawn()
-            .map_err(|_| "Cannot start bundled Node supervisor")?;
-        let owner = match super::supervisor_owner::SupervisorOwner::attach(&child) {
+            .map_err(|_| "Cannot start native supervisor")?;
+        let owner = match super::supervisor_owner::SupervisorOwner::attach_session(&child) {
             Ok(owner) => Arc::new(owner),
             Err(error) => {
                 let _ = child.kill();
@@ -69,6 +64,7 @@ impl Bridge {
             pending: Mutex::new(HashMap::new()),
             sequence: AtomicU64::new(1),
             closing: AtomicBool::new(false),
+            supervisor_done: AtomicBool::new(false),
             state: Mutex::new(None),
             _child: Mutex::new(child),
             owner,
@@ -164,6 +160,10 @@ impl Bridge {
         };
         if command == "shutdown" && result.is_err() && self.supervisor_exited()? {
             result = self.recover_shutdown().await;
+        } else if command == "shutdown" && result.is_ok() {
+            if let Err(error) = self.finish_shutdown().await {
+                result = Err(error);
+            }
         }
         if command == "shutdown" && result.is_err() {
             self.closing.store(false, Ordering::SeqCst);
@@ -171,12 +171,33 @@ impl Bridge {
         result
     }
     fn supervisor_exited(&self) -> Result<bool, String> {
+        if self.supervisor_done.load(Ordering::SeqCst) {
+            return Ok(true);
+        }
+        super::supervisor_owner::SupervisorOwner::child_exited(&mut self._child.lock().unwrap())
+    }
+    fn reap_supervisor(&self) -> Result<(), String> {
         self._child
             .lock()
             .unwrap()
-            .try_wait()
-            .map(|value| value.is_some())
-            .map_err(|_| "Cannot verify supervisor exit".into())
+            .wait()
+            .map_err(|_| "Cannot reap owned supervisor")?;
+        self.supervisor_done.store(true, Ordering::SeqCst);
+        Ok(())
+    }
+    async fn finish_shutdown(&self) -> Result<(), String> {
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while !self.supervisor_exited()? {
+            if std::time::Instant::now() >= deadline {
+                return Err("Owned supervisor has not exited".into());
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        let owner = self.owner.clone();
+        tauri::async_runtime::spawn_blocking(move || owner.drain(Duration::from_secs(30)))
+            .await
+            .map_err(|_| "Owned process cleanup failed")??;
+        self.reap_supervisor()
     }
     async fn recover_shutdown(&self) -> Reply {
         let owner = self.owner.clone();
@@ -189,6 +210,8 @@ impl Bridge {
         .map_err(|_| "Owned supervisor recovery failed".to_string())?;
         if result.is_err() {
             self.closing.store(false, Ordering::SeqCst);
+        } else {
+            self.reap_supervisor()?;
         }
         result
     }
@@ -219,14 +242,18 @@ fn recover_owned_supervisor(
 }
 fn run_service_recovery(resources: &Path, service: &Value) -> Result<(), String> {
     super::integrity::verify(resources)?;
-    let mut command = Command::new(resources.join("dsh/runtime").join(if cfg!(windows) {
-        "node.exe"
-    } else {
-        "node"
-    }));
-    command.arg(resources.join("desktop-host.mjs")).arg("--recover-shutdown")
-        .arg(json!({"resources":resources,"pid":service["pid"],"settingsFile":service["settingsFile"]}).to_string())
-        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(super::diagnostics::log().map(Stdio::from).unwrap_or_else(Stdio::null));
+    let mut command =
+        Command::new(std::env::current_exe().map_err(|_| "Native executable unavailable")?);
+    command
+        .arg("--recover-shutdown")
+        .arg(service.to_string())
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(
+            super::diagnostics::log()
+                .map(Stdio::from)
+                .unwrap_or_else(Stdio::null),
+        );
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

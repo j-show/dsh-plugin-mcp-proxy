@@ -1,0 +1,15 @@
+{
+  "home": ".local/dev/dsh-plugin",
+  "profile": "web",
+  "origin": "https://localhost:3444",
+  "listenHost": "127.0.0.1",
+  "upstreamPort": 3082,
+  "outputs": ["index.mjs", "client.browser.js"],
+  "templates": [
+    ".env.example",
+    "cordis.patch.yml",
+    "profiles/web/package.json",
+    "profiles/web/cordis.patch.yml",
+    "profiles/web/pnpm-workspace.yaml"
+  ]
+}

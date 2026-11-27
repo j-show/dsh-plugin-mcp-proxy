@@ -1,11 +1,23 @@
 /** Browser-ticket redemption grants device admission without granting a browser association. */
-import type { AssociationRequest, AssociationRequestId, EndpointId } from '@jshow/app-mcp-proxy/protocol'
-import type { DeviceRegistry } from './devices.ts'
-import { decodeFrame, pairingChallenge, verifyRegistration } from '@jshow/app-mcp-proxy/protocol'
+import type {
+  AssociationRequest,
+  AssociationRequestId,
+  EndpointId,
+} from '@jshow/mcp-proxy-protocol'
+import type { DeviceRegistry } from './devices'
+import { decodeFrame, pairingChallenge, verifyRegistration } from '@jshow/mcp-proxy-protocol'
 
 /** Explicit ticket and wire admission budgets. */
-export interface DevicePairingOptions { readonly origin: string; readonly capacity: number; readonly maxFrameBytes: number }
-interface Ticket { readonly expiresAt: number; state: 'pending' | 'consuming' | 'redeemed' | 'failed'; endpoint?: EndpointId }
+export interface DevicePairingOptions {
+  readonly origin: string
+  readonly capacity: number
+  readonly maxFrameBytes: number
+}
+interface Ticket {
+  readonly expiresAt: number
+  state: 'pending' | 'consuming' | 'redeemed' | 'failed'
+  endpoint?: EndpointId
+}
 /** Bounded one-use pairing owner; browser grants still require an admitted channel and finish route. */
 export class DevicePairing {
   private readonly tickets = new Map<AssociationRequestId, Ticket>()
@@ -15,11 +27,20 @@ export class DevicePairing {
    * @param now - wall clock.
    * @param assertPending - live browser transaction check.
    */
-  constructor(private readonly options: DevicePairingOptions, private readonly registry: DeviceRegistry,
-    private readonly now: () => number, private readonly assertPending: (id: AssociationRequestId) => void) {
+  constructor(
+    private readonly options: DevicePairingOptions,
+    private readonly registry: DeviceRegistry,
+    private readonly now: () => number,
+    private readonly assertPending: (id: AssociationRequestId) => void,
+  ) {
     const origin = new URL(options.origin)
-    if (origin.protocol !== 'https:' || origin.origin !== options.origin) throw new Error('Invalid pairing origin')
-    if (![options.capacity, options.maxFrameBytes].every(value => Number.isSafeInteger(value) && value > 0)) {
+    if (origin.protocol !== 'https:' || origin.origin !== options.origin)
+      throw new Error('Invalid pairing origin')
+    if (
+      ![options.capacity, options.maxFrameBytes].every(
+        (value) => Number.isSafeInteger(value) && value > 0,
+      )
+    ) {
       throw new Error('Invalid pairing limits')
     }
   }
@@ -30,7 +51,8 @@ export class DevicePairing {
   issue(request: AssociationRequest): void {
     this.prune()
     this.assertPending(request.requestId)
-    if (this.tickets.size >= this.options.capacity || this.tickets.has(request.requestId)) throw new Error('Pairing capacity exhausted')
+    if (this.tickets.size >= this.options.capacity || this.tickets.has(request.requestId))
+      throw new Error('Pairing capacity exhausted')
     this.tickets.set(request.requestId, { expiresAt: request.expiresAt, state: 'pending' })
   }
   /**
@@ -51,12 +73,15 @@ export class DevicePairing {
       if (frame.kind !== 'register') throw new Error('Expected public identity proof')
       endpointId = verifyRegistration(frame, pairingChallenge(this.options.origin, id))
       publicKey = frame.publicKey
-    } catch (_error) { throw new Error('MCP device pairing unavailable') }
+    } catch (_error) {
+      throw new Error('MCP device pairing unavailable')
+    }
     ticket.state = 'consuming'
     try {
       await this.registry.register({ endpointId, publicKey }, () => {
         this.assertPending(id)
-        if (this.now() >= ticket.expiresAt || this.tickets.get(id) !== ticket) throw new Error('Pairing expired')
+        if (this.now() >= ticket.expiresAt || this.tickets.get(id) !== ticket)
+          throw new Error('Pairing expired')
       })
       ticket.endpoint = endpointId
       ticket.state = 'redeemed'

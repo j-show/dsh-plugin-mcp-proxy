@@ -1,0 +1,6 @@
+diff --git a/lib/index.js b/lib/index.js
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -8665,2 +8665,1 @@
+ 
+-//# sourceMappingURL=index.js.map

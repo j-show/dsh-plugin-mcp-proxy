@@ -7,26 +7,45 @@ import { Context, Service } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import type {} from '@deepseek-ai/dsh-host-webserver'
-import { acceptProxyIdentity, AssociationStore, decodeFrame, ProxyCallError, ProxyChannel, catalogFingerprint,
-  type AuthenticatedProxy, type EndpointId, type GenerationId, type ProxyFrame, type ProxyInvocationRequest, type ProxyCallbackHandler,
-  type AssociationRequest, type AssociationRequestId, type BrowserBindingId,
-} from '@jshow/app-mcp-proxy/protocol'
+import {
+  acceptProxyIdentity,
+  AssociationStore,
+  decodeFrame,
+  ProxyCallError,
+  ProxyChannel,
+  catalogFingerprint,
+  type AuthenticatedProxy,
+  type EndpointId,
+  type GenerationId,
+  type ProxyFrame,
+  type ProxyInvocationRequest,
+  type ProxyCallbackHandler,
+  type AssociationRequest,
+  type AssociationRequestId,
+  type BrowserBindingId,
+} from '@jshow/mcp-proxy-protocol'
 import WebSocket, { WebSocketServer, type RawData } from 'ws'
-import { ProxyAdmissions } from './admissions.ts'
-import { ElicitationStore } from './elicitation.ts'
-import { DeviceRegistry } from './devices.ts'
-import { DevicePairing } from './pairing.ts'
+import { ProxyAdmissions } from './admissions'
+import { ElicitationStore } from './elicitation'
+import { DeviceRegistry } from './devices'
+import { DevicePairing } from './pairing'
 
-export { promptAdmissionId } from './admissions.ts'
-export type { PromptAdmissionId } from './admissions.ts'
-export type { PendingElicitation, ElicitationId } from './elicitation.ts'
+export { promptAdmissionId } from './admissions'
+export type { PromptAdmissionId } from './admissions'
+export type { PendingElicitation, ElicitationId } from './elicitation'
 
 /** Catalog received from one local connector. */
 export type ProxyCatalog = Extract<ProxyFrame, { kind: 'catalog' }>
 /** Exact connection and catalog selected for a Turn. */
-export interface ProxySelection { readonly endpointId: EndpointId; readonly generation: GenerationId; readonly catalog: ProxyCatalog }
+export interface ProxySelection {
+  readonly endpointId: EndpointId
+  readonly generation: GenerationId
+  readonly catalog: ProxyCatalog
+}
 declare module '@deepseek-ai/cordis' {
-  interface Context { mcpProxy: McpProxyHost }
+  interface Context {
+    mcpProxy: McpProxyHost
+  }
 }
 
 /** Deployment origin, credential reference and resource limits for local connector admission. */
@@ -99,10 +118,14 @@ interface Connection {
 
 function refuse(socket: Duplex, status: 401 | 503): void {
   const response = `HTTP/1.1 ${status} ${status === 401 ? 'Unauthorized' : 'Service Unavailable'}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`
-  socket.end(response, () => { socket.destroy() })
+  socket.end(response, () => {
+    socket.destroy()
+  })
 }
 
-function digest(value: string): Buffer { return createHash('sha256').update(value).digest() }
+function digest(value: string): Buffer {
+  return createHash('sha256').update(value).digest()
+}
 
 /** Host registry; construction does not launch a separate application. */
 export default class McpProxyHost extends Service {
@@ -158,27 +181,47 @@ export default class McpProxyHost extends Service {
   constructor(ctx: Context, config: Config) {
     super(ctx, 'mcpProxy')
     this.config = McpProxyHost.Config(config)
-    if (this.config.maxCatalogHistory < this.config.maxCatalogRevisions) throw new Error('Catalog history must cover retained catalogs')
-    this.elicitations = new ElicitationStore({ maxPending: this.config.maxPendingElicitations,
-      lifetimeMs: this.config.elicitationLifetimeMs, maxRequestBytes: this.config.maxElicitationBytes,
+    if (this.config.maxCatalogHistory < this.config.maxCatalogRevisions)
+      throw new Error('Catalog history must cover retained catalogs')
+    this.elicitations = new ElicitationStore({
+      maxPending: this.config.maxPendingElicitations,
+      lifetimeMs: this.config.elicitationLifetimeMs,
+      maxRequestBytes: this.config.maxElicitationBytes,
     })
-    this.associations = new AssociationStore({ capacity: this.config.associationCapacity,
-      challengeLifetimeMs: this.config.associationChallengeLifetimeMs, grantLifetimeMs: this.config.associationGrantLifetimeMs,
-    }, Date.now)
+    this.associations = new AssociationStore(
+      {
+        capacity: this.config.associationCapacity,
+        challengeLifetimeMs: this.config.associationChallengeLifetimeMs,
+        grantLifetimeMs: this.config.associationGrantLifetimeMs,
+      },
+      Date.now,
+    )
     const origin = new URL(this.config.publicOrigin)
-    if (origin.protocol !== 'https:' || origin.origin !== this.config.publicOrigin) throw new Error('MCP proxy publicOrigin must be a canonical HTTPS origin')
-    if (!/^\/[A-Za-z0-9/_-]+$/.test(this.config.upgradePath)) throw new Error('MCP proxy upgradePath must be an absolute pathname')
-    if (this.config.admission !== 'device' && this.config.credentialRef === undefined) throw new Error('Legacy MCP admission requires a credential reference')
-    if (this.config.admission !== 'legacy' && this.config.deviceRegistryFile === undefined) throw new Error('Device MCP admission requires a registry file')
+    if (origin.protocol !== 'https:' || origin.origin !== this.config.publicOrigin)
+      throw new Error('MCP proxy publicOrigin must be a canonical HTTPS origin')
+    if (!/^\/[A-Za-z0-9/_-]+$/.test(this.config.upgradePath))
+      throw new Error('MCP proxy upgradePath must be an absolute pathname')
+    if (this.config.admission !== 'device' && this.config.credentialRef === undefined)
+      throw new Error('Legacy MCP admission requires a credential reference')
+    if (this.config.admission !== 'legacy' && this.config.deviceRegistryFile === undefined)
+      throw new Error('Device MCP admission requires a registry file')
     if (this.config.credentialRef !== undefined) credentialRef(this.config.credentialRef)
-    this.server = new WebSocketServer({ noServer: true, maxPayload: this.config.maxFrameBytes, perMessageDeflate: false })
+    this.server = new WebSocketServer({
+      noServer: true,
+      maxPayload: this.config.maxFrameBytes,
+      perMessageDeflate: false,
+    })
   }
 
   /** Canonical HTTPS origin used for connector proofs and browser association cookies. */
-  get publicOrigin(): string { return this.config.publicOrigin }
+  get publicOrigin(): string {
+    return this.config.publicOrigin
+  }
 
   /** Whether first-origin pairing is enabled and its durable authority has loaded. */
-  get pairingEnabled(): boolean { return this.pairing !== undefined }
+  get pairingEnabled(): boolean {
+    return this.pairing !== undefined
+  }
 
   /**
    * Issue a browser-bound association and optional device-pairing ticket.
@@ -197,25 +240,35 @@ export default class McpProxyHost extends Service {
    * @returns its serialized result.
    */
   associationTransaction<T>(operation: () => T | Promise<T>): Promise<T> {
-    if (this.closed || this.associationPending >= this.config.associationCapacity) return Promise.reject(new Error('Association unavailable'))
+    if (this.closed || this.associationPending >= this.config.associationCapacity)
+      return Promise.reject(new Error('Association unavailable'))
     this.associationPending++
     const result = this.associationTail.then(async () => {
       if (this.closed) throw new Error('Association unavailable')
       return await operation()
     })
-    this.associationTail = result.then(() => {}, () => {})
-    return result.finally(() => { this.associationPending-- })
+    this.associationTail = result.then(
+      () => {},
+      () => {},
+    )
+    return result.finally(() => {
+      this.associationPending--
+    })
   }
 
-  async* [Service.init](): AsyncGenerator<() => void | Promise<void>, void, void> {
+  async *[Service.init](): AsyncGenerator<() => void | Promise<void>, void, void> {
     yield async () => {
       this.closed = true
       this.stop.abort()
       this.elicitations.close()
       for (const socket of this.rawSockets) socket.destroy()
-      const channels = [...this.entries.values()].map(entry => entry.channel.close())
+      const channels = [...this.entries.values()].map((entry) => entry.channel.close())
       for (const socket of this.server.clients) socket.terminate()
-      await new Promise<void>((resolve) => { this.server.close(() => { resolve() }) })
+      await new Promise<void>((resolve) => {
+        this.server.close(() => {
+          resolve()
+        })
+      })
       await Promise.all(channels)
       await this.associationTail
       while (this.work.size > 0) await Promise.all(this.work)
@@ -223,42 +276,87 @@ export default class McpProxyHost extends Service {
     }
     if (this.config.admission !== 'device') {
       const ref = this.config.credentialRef
-      if (ref === undefined || await this.ctx.credentials.resolve(credentialRef(ref)) === undefined) {
+      if (
+        ref === undefined ||
+        (await this.ctx.credentials.resolve(credentialRef(ref))) === undefined
+      ) {
         throw new Error('MCP proxy deployment credential is not configured')
       }
     }
     if (this.config.admission !== 'legacy') {
       const filename = this.config.deviceRegistryFile
       if (filename === undefined) throw new Error('MCP device registry file is required')
-      this.devices = await DeviceRegistry.open({ filename, origin: this.config.publicOrigin, maxDevices: this.config.maxDevices,
-        maxBytes: this.config.maxDeviceRegistryBytes, lockTimeoutMs: this.config.deviceRegistryLockTimeoutMs })
-      this.pairing = new DevicePairing({ origin: this.config.publicOrigin, capacity: this.config.associationCapacity,
-        maxFrameBytes: this.config.maxFrameBytes }, this.devices, Date.now, (id) =>{  this.associations.assertPending(id) })
-      yield this.ctx.webServer.register({ kind: 'exact', path: '/mcp-proxy/pair', handler: async (request, response) => {
-        const operation = this.redeemDevice(request, response)
-        this.work.add(operation)
-        try { await operation } finally { this.work.delete(operation) }
-      } })
+      this.devices = await DeviceRegistry.open({
+        filename,
+        origin: this.config.publicOrigin,
+        maxDevices: this.config.maxDevices,
+        maxBytes: this.config.maxDeviceRegistryBytes,
+        lockTimeoutMs: this.config.deviceRegistryLockTimeoutMs,
+      })
+      this.pairing = new DevicePairing(
+        {
+          origin: this.config.publicOrigin,
+          capacity: this.config.associationCapacity,
+          maxFrameBytes: this.config.maxFrameBytes,
+        },
+        this.devices,
+        Date.now,
+        (id) => {
+          this.associations.assertPending(id)
+        },
+      )
+      yield this.ctx.webServer.register({
+        kind: 'exact',
+        path: '/mcp-proxy/pair',
+        handler: async (request, response) => {
+          const operation = this.redeemDevice(request, response)
+          this.work.add(operation)
+          try {
+            await operation
+          } finally {
+            this.work.delete(operation)
+          }
+        },
+      })
     }
-    yield this.ctx.webServer.registerUpgrade({ path: this.config.upgradePath, handler: async (request, socket, head) => {
-      const operation = this.upgrade(request, socket, head)
-      this.work.add(operation)
-      try { await operation } finally { this.work.delete(operation) }
-    } })
+    yield this.ctx.webServer.registerUpgrade({
+      path: this.config.upgradePath,
+      handler: async (request, socket, head) => {
+        const operation = this.upgrade(request, socket, head)
+        this.work.add(operation)
+        try {
+          await operation
+        } finally {
+          this.work.delete(operation)
+        }
+      },
+    })
   }
 
   private async redeemDevice(request: IncomingMessage, response: ServerResponse): Promise<void> {
-    if (this.closed || this.pairingRequests >= this.config.maxPairingRequests) { response.writeHead(503); response.end(); return }
+    if (this.closed || this.pairingRequests >= this.config.maxPairingRequests) {
+      response.writeHead(503)
+      response.end()
+      return
+    }
     this.pairingRequests++
     const interrupted = new AbortController()
-    const abort = (): void => { interrupted.abort(); request.destroy() }
+    const abort = (): void => {
+      interrupted.abort()
+      request.destroy()
+    }
     this.stop.signal.addEventListener('abort', abort, { once: true })
     const timer = setTimeout(abort, this.config.pairingRequestTimeoutMs)
     timer.unref()
     try {
-      if (request.method !== 'POST' || request.url !== '/mcp-proxy/pair'
-        || request.headers.host !== new URL(this.config.publicOrigin).host
-        || (request.headers.origin !== undefined && request.headers.origin !== this.config.publicOrigin)) throw new Error('Invalid pairing request')
+      if (
+        request.method !== 'POST' ||
+        request.url !== '/mcp-proxy/pair' ||
+        request.headers.host !== new URL(this.config.publicOrigin).host ||
+        (request.headers.origin !== undefined &&
+          request.headers.origin !== this.config.publicOrigin)
+      )
+        throw new Error('Invalid pairing request')
       const chunks: Buffer[] = []
       let size = 0
       for await (const part of request) {
@@ -268,9 +366,16 @@ export default class McpProxyHost extends Service {
         chunks.push(bytes)
       }
       const value: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-      if (typeof value !== 'object' || value === null || Object.keys(value).length !== 2
-        || !('requestId' in value) || typeof value.requestId !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(value.requestId)
-        || !('registration' in value)) throw new Error('Invalid pairing request')
+      if (
+        typeof value !== 'object' ||
+        value === null ||
+        Object.keys(value).length !== 2 ||
+        !('requestId' in value) ||
+        typeof value.requestId !== 'string' ||
+        !/^[A-Za-z0-9_-]{43}$/.test(value.requestId) ||
+        !('registration' in value)
+      )
+        throw new Error('Invalid pairing request')
       const requestId = value.requestId as AssociationRequestId
       const registration = value.registration
       const endpointId = await this.associationTransaction(async () => {
@@ -282,7 +387,10 @@ export default class McpProxyHost extends Service {
       response.end(JSON.stringify({ endpointId, upgradePath: this.config.upgradePath }))
     } catch (_error) {
       // Pairing tickets, public proof bodies and credential diagnostics are not returned or logged.
-      if (!response.destroyed) { response.writeHead(409, { 'cache-control': 'no-store' }); response.end() }
+      if (!response.destroyed) {
+        response.writeHead(409, { 'cache-control': 'no-store' })
+        response.end()
+      }
     } finally {
       clearTimeout(timer)
       this.stop.signal.removeEventListener('abort', abort)
@@ -309,69 +417,138 @@ export default class McpProxyHost extends Service {
    * @param handler - this tool invocation's model/human callback owner.
    * @returns raw MCP result.
    */
-  async invoke(selection: ProxySelection, request: ProxyInvocationRequest, signal?: AbortSignal,
-    handler?: ProxyCallbackHandler): Promise<Extract<ProxyFrame, { kind: 'result' }>['result']> {
+  async invoke(
+    selection: ProxySelection,
+    request: ProxyInvocationRequest,
+    signal?: AbortSignal,
+    handler?: ProxyCallbackHandler,
+  ): Promise<Extract<ProxyFrame, { kind: 'result' }>['result']> {
     const entry = this.entries.get(selection.endpointId)
     const retained = entry?.catalogs.get(request.revision)
-    const tool = retained?.tools.find(tool => tool.service === request.service && tool.name === request.name)
-    const currentTool = entry?.catalog?.tools.find(tool => tool.service === request.service && tool.name === request.name)
-    const incarnation = retained?.services.find(service => service.service === request.service)?.incarnation
-    const currentIncarnation = entry?.catalog?.services.find(service => service.service === request.service)?.incarnation
-    if (this.closed || entry === undefined || entry.peer.generation !== selection.generation
-      || retained === undefined || selection.catalog.revision !== request.revision || tool === undefined
-      || !isDeepStrictEqual(tool, currentTool)
-      || (entry.catalog?.revision !== request.revision && (incarnation === undefined || incarnation !== currentIncarnation))) {
+    const tool = retained?.tools.find(
+      (tool) => tool.service === request.service && tool.name === request.name,
+    )
+    const currentTool = entry?.catalog?.tools.find(
+      (tool) => tool.service === request.service && tool.name === request.name,
+    )
+    const incarnation = retained?.services.find(
+      (service) => service.service === request.service,
+    )?.incarnation
+    const currentIncarnation = entry?.catalog?.services.find(
+      (service) => service.service === request.service,
+    )?.incarnation
+    if (
+      this.closed ||
+      entry === undefined ||
+      entry.peer.generation !== selection.generation ||
+      retained === undefined ||
+      selection.catalog.revision !== request.revision ||
+      tool === undefined ||
+      !isDeepStrictEqual(tool, currentTool) ||
+      (entry.catalog?.revision !== request.revision &&
+        (incarnation === undefined || incarnation !== currentIncarnation))
+    ) {
       throw new ProxyCallError('unavailable', 'Selected local MCP tool is unavailable')
     }
     return entry.channel.invoke(request, this.config.callTimeoutMs, signal, handler)
   }
 
   private async upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): Promise<void> {
-    const released = (): void => { this.rawSockets.delete(socket) }
+    const released = (): void => {
+      this.rawSockets.delete(socket)
+    }
     this.rawSockets.add(socket)
     socket.once('close', released)
-    if (this.closed || this.server.clients.size + this.rawSockets.size > this.config.maxConnections) { refuse(socket, 503); return }
+    if (
+      this.closed ||
+      this.server.clients.size + this.rawSockets.size > this.config.maxConnections
+    ) {
+      refuse(socket, 503)
+      return
+    }
     try {
       const expectedHost = new URL(this.config.publicOrigin).host
       const origin = request.headers.origin
       const authorization = request.headers.authorization
-      if (authorization === undefined || request.headers.host !== expectedHost
-        || (origin !== undefined && origin !== this.config.publicOrigin)
-        || request.url !== this.config.upgradePath) { refuse(socket, 401); return }
+      if (
+        authorization === undefined ||
+        request.headers.host !== expectedHost ||
+        (origin !== undefined && origin !== this.config.publicOrigin) ||
+        request.url !== this.config.upgradePath
+      ) {
+        refuse(socket, 401)
+        return
+      }
       let admission: 'legacy' | 'device'
       let expectedDevice: EndpointId | undefined
-      if (authorization.startsWith('Device ') && this.config.admission !== 'legacy' && this.devices !== undefined) {
+      if (
+        authorization.startsWith('Device ') &&
+        this.config.admission !== 'legacy' &&
+        this.devices !== undefined
+      ) {
         const endpoint = authorization.slice(7)
-        if (!/^[a-f0-9]{64}$/.test(endpoint)) { refuse(socket, 401); return }
+        if (!/^[a-f0-9]{64}$/.test(endpoint)) {
+          refuse(socket, 401)
+          return
+        }
         await this.devices.refresh()
-        if (!this.devices.allows(endpoint as EndpointId)) { refuse(socket, 401); return }
+        if (!this.devices.allows(endpoint as EndpointId)) {
+          refuse(socket, 401)
+          return
+        }
         expectedDevice = endpoint as EndpointId
         admission = 'device'
       } else {
         const ref = this.config.credentialRef
-        if (this.config.admission === 'device' || ref === undefined) { refuse(socket, 401); return }
+        if (this.config.admission === 'device' || ref === undefined) {
+          refuse(socket, 401)
+          return
+        }
         const resolved = await this.ctx.credentials.resolve(credentialRef(ref))
-        if (resolved === undefined || !timingSafeEqual(digest(authorization), digest(`Bearer ${resolved.value}`))) {
-          refuse(socket, 401); return
+        if (
+          resolved === undefined ||
+          !timingSafeEqual(digest(authorization), digest(`Bearer ${resolved.value}`))
+        ) {
+          refuse(socket, 401)
+          return
         }
         admission = 'legacy'
       }
-      if (this.stop.signal.aborted) { refuse(socket, 503); return }
+      if (this.stop.signal.aborted) {
+        refuse(socket, 503)
+        return
+      }
       if (socket.destroyed) return
       this.server.handleUpgrade(request, socket, head, (peerSocket) => {
         this.rawSockets.delete(socket)
         socket.off('close', released)
-        peerSocket.on('error', () => { /* The channel or handshake owns rejection and cleanup; raw socket errors stay private. */ })
-        const operation = acceptProxyIdentity(peerSocket, this.config.publicOrigin, {
-          maxFrameBytes: this.config.maxFrameBytes, timeoutMs: this.config.handshakeTimeoutMs,
-        }, (peer) => {
-          if (expectedDevice !== undefined && (peer.endpointId !== expectedDevice || !this.devices?.allows(expectedDevice))) {
-            throw new Error('Device proof does not match registered authority')
-          }
-          this.attach(peerSocket, peer, admission)
-        }).then(() => {}, () => {})
+        peerSocket.on('error', () => {
+          /* The channel or handshake owns rejection and cleanup; raw socket errors stay private. */
+        })
+        const operation = acceptProxyIdentity(
+          peerSocket,
+          this.config.publicOrigin,
+          {
+            maxFrameBytes: this.config.maxFrameBytes,
+            timeoutMs: this.config.handshakeTimeoutMs,
+          },
+          (peer) => {
+            if (
+              expectedDevice !== undefined &&
+              (peer.endpointId !== expectedDevice || !this.devices?.allows(expectedDevice))
+            ) {
+              throw new Error('Device proof does not match registered authority')
+            }
+            this.attach(peerSocket, peer, admission)
+          },
+        ).then(
+          () => {},
+          () => {},
+        )
         this.work.add(operation)
-        void operation.then(() => { this.work.delete(operation) })
+        void operation.then(() => {
+          this.work.delete(operation)
+        })
       })
     } catch (_error) {
       // Credential-provider and upgrade errors can contain secrets; reject with a fixed HTTP status.
@@ -379,29 +556,60 @@ export default class McpProxyHost extends Service {
     }
   }
 
-  private attach(socket: WebSocket, peer: AuthenticatedProxy, admission: 'legacy' | 'device'): void {
-    if (this.closed || this.entries.has(peer.endpointId)) throw new Error('MCP proxy endpoint already connected')
-    const channel = new ProxyChannel(socket, { generation: peer.generation, maxFrameBytes: this.config.maxFrameBytes,
-      maxInvocations: this.config.maxInvocations, maxPending: this.config.maxPending,
-      heartbeat: { intervalMs: this.config.heartbeatIntervalMs, timeoutMs: this.config.heartbeatTimeoutMs },
+  private attach(
+    socket: WebSocket,
+    peer: AuthenticatedProxy,
+    admission: 'legacy' | 'device',
+  ): void {
+    if (this.closed || this.entries.has(peer.endpointId))
+      throw new Error('MCP proxy endpoint already connected')
+    const channel = new ProxyChannel(socket, {
+      generation: peer.generation,
+      maxFrameBytes: this.config.maxFrameBytes,
+      maxInvocations: this.config.maxInvocations,
+      maxPending: this.config.maxPending,
+      heartbeat: {
+        intervalMs: this.config.heartbeatIntervalMs,
+        timeoutMs: this.config.heartbeatTimeoutMs,
+      },
     })
-    const entry: Connection = { peer, socket, channel, catalogs: new Map(), catalogHistory: new Map(), admission }
+    const entry: Connection = {
+      peer,
+      socket,
+      channel,
+      catalogs: new Map(),
+      catalogHistory: new Map(),
+      admission,
+    }
     this.entries.set(peer.endpointId, entry)
     const receive = (data: RawData, binary: boolean): void => {
       try {
         if (binary) throw new Error('Text frames required')
-        const bytes = Array.isArray(data) ? Buffer.concat(data) : Buffer.isBuffer(data) ? data : Buffer.from(data)
+        const bytes = Array.isArray(data)
+          ? Buffer.concat(data)
+          : Buffer.isBuffer(data)
+            ? data
+            : Buffer.from(data)
         const frame = decodeFrame(bytes.toString(), this.config.maxFrameBytes)
         if (frame.kind === 'catalog') this.publish(entry, frame)
         else if (frame.kind === 'association' && entry.catalog !== undefined) {
           const operation = this.associationTransaction(() => {
-            if (entry.admission === 'device' && !this.pairing?.owns(frame.requestId, peer.endpointId)) throw new Error('Device did not redeem this ticket')
+            if (
+              entry.admission === 'device' &&
+              !this.pairing?.owns(frame.requestId, peer.endpointId)
+            )
+              throw new Error('Device did not redeem this ticket')
             this.associations.confirm(frame.requestId, peer.endpointId)
-          }).then(() => {}, () => {
-            // Expired or repeated URI activations cannot replace another association.
-          })
+          }).then(
+            () => {},
+            () => {
+              // Expired or repeated URI activations cannot replace another association.
+            },
+          )
           this.work.add(operation)
-          void operation.then(() => { this.work.delete(operation) })
+          void operation.then(() => {
+            this.work.delete(operation)
+          })
         }
       } catch (_error) {
         // Invalid peer control data cannot update the registry.
@@ -414,7 +622,9 @@ export default class McpProxyHost extends Service {
       if (this.entries.get(peer.endpointId) === entry) this.entries.delete(peer.endpointId)
       const closing = channel.close()
       this.work.add(closing)
-      void closing.then(() => { this.work.delete(closing) })
+      void closing.then(() => {
+        this.work.delete(closing)
+      })
     })
   }
 
@@ -423,12 +633,24 @@ export default class McpProxyHost extends Service {
     const fingerprint = catalogFingerprint(catalog)
     const remembered = entry.catalogHistory.get(catalog.revision)
     if (previous !== undefined && !isDeepStrictEqual(previous, catalog)) {
-      this.send(entry.socket, { v: 1, kind: 'catalog-rejected', revision: catalog.revision, code: 'conflict' })
+      this.send(entry.socket, {
+        v: 1,
+        kind: 'catalog-rejected',
+        revision: catalog.revision,
+        code: 'conflict',
+      })
       return
     }
-    if (previous === undefined && (remembered !== undefined || entry.catalogHistory.size >= this.config.maxCatalogHistory)) {
-      this.send(entry.socket, { v: 1, kind: 'catalog-rejected', revision: catalog.revision,
-        code: remembered !== undefined && remembered !== fingerprint ? 'conflict' : 'unavailable' })
+    if (
+      previous === undefined &&
+      (remembered !== undefined || entry.catalogHistory.size >= this.config.maxCatalogHistory)
+    ) {
+      this.send(entry.socket, {
+        v: 1,
+        kind: 'catalog-rejected',
+        revision: catalog.revision,
+        code: remembered !== undefined && remembered !== fingerprint ? 'conflict' : 'unavailable',
+      })
       return
     }
     if (previous === undefined && entry.catalogs.size >= this.config.maxCatalogRevisions) {
@@ -443,7 +665,13 @@ export default class McpProxyHost extends Service {
 
   private send(socket: WebSocket, frame: ProxyFrame): void {
     const payload = JSON.stringify(frame)
-    if (Buffer.byteLength(payload) > this.config.maxFrameBytes) { socket.terminate(); return }
-    if (socket.readyState === WebSocket.OPEN) socket.send(payload, (error) => { if (error) socket.terminate() })
+    if (Buffer.byteLength(payload) > this.config.maxFrameBytes) {
+      socket.terminate()
+      return
+    }
+    if (socket.readyState === WebSocket.OPEN)
+      socket.send(payload, (error) => {
+        if (error) socket.terminate()
+      })
   }
 }

@@ -2,7 +2,7 @@
 
 This project is under development. The documented compatibility target is DSH
 `0.1.6-alpha.2` with the included session-event patch; other DSH versions have not
-been qualified. Product acceptance gaps remain in [docs/acceptance.md](docs/acceptance.md).
+been qualified. Product acceptance gaps remain in [acceptance record](docs/origin/proposal.md#验证与证据).
 
 Do not disclose credentials, activation tickets, private certificates, user files
 or exploit details in a public issue. If the repository's **Security → Report a

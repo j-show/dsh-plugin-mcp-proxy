@@ -1,4 +1,7 @@
 //! Keep the supervisor's descendants owned even after the supervisor crashes.
+#[cfg(unix)]
+#[path = "runtime/session.rs"]
+mod session;
 use std::{
     process::{Child, Command},
     sync::atomic::{AtomicBool, Ordering},
@@ -12,8 +15,69 @@ pub struct SupervisorOwner {
     job: usize,
     #[cfg(unix)]
     group: i32,
+    #[cfg(unix)]
+    session: bool,
 }
 impl SupervisorOwner {
+    pub fn prepare_session(command: &mut Command) {
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt;
+            unsafe {
+                command.pre_exec(|| {
+                    if libc::setsid() < 0 {
+                        Err(std::io::Error::last_os_error())
+                    } else {
+                        Ok(())
+                    }
+                });
+            }
+        }
+        #[cfg(windows)]
+        Self::prepare(command);
+    }
+    pub fn attach_session(child: &Child) -> Result<Self, String> {
+        #[cfg(unix)]
+        {
+            if unsafe { libc::getsid(child.id() as i32) } != child.id() as i32 {
+                return Err("Cannot verify private supervisor session".into());
+            }
+            let mut owner = Self::attach(child)?;
+            owner.session = true;
+            Ok(owner)
+        }
+        #[cfg(windows)]
+        {
+            Self::attach(child)
+        }
+    }
+    /// Keep the exited Unix leader unreaped until all session groups are drained;
+    /// its kernel PID remains the original session anchor throughout recovery.
+    pub fn child_exited(child: &mut Child) -> Result<bool, String> {
+        #[cfg(windows)]
+        {
+            child
+                .try_wait()
+                .map(|status| status.is_some())
+                .map_err(|_| "Cannot verify supervisor exit".into())
+        }
+        #[cfg(unix)]
+        {
+            let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
+            if unsafe {
+                libc::waitid(
+                    libc::P_PID,
+                    child.id(),
+                    &mut info,
+                    libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+                )
+            } != 0
+            {
+                return Err("Cannot verify original supervisor exit".into());
+            }
+            Ok(unsafe { info.si_pid() } != 0)
+        }
+    }
     pub fn prepare(command: &mut Command) {
         #[cfg(unix)]
         {
@@ -28,6 +92,7 @@ impl SupervisorOwner {
         {
             Ok(Self {
                 group: child.id() as i32,
+                session: false,
                 drained: AtomicBool::new(false),
                 uncertain: AtomicBool::new(false),
             })
@@ -91,7 +156,11 @@ impl SupervisorOwner {
         }
         #[cfg(unix)]
         {
-            let group = unsafe { getpgid(pid as i32) };
+            let group = if self.session {
+                unsafe { libc::getsid(pid as i32) }
+            } else {
+                unsafe { getpgid(pid as i32) }
+            };
             if group < 0 {
                 if std::io::Error::last_os_error().raw_os_error() == Some(3) {
                     return Ok(false);
@@ -105,7 +174,13 @@ impl SupervisorOwner {
         if self.drained.load(Ordering::SeqCst) {
             return Ok(Some(false));
         }
-        let alive = self.probe_alive()?;
+        let alive = match self.probe_alive() {
+            Ok(alive) => alive,
+            Err(error) => {
+                self.uncertain.store(true, Ordering::SeqCst);
+                return Err(error);
+            }
+        };
         if alive == Some(false) {
             self.drained.store(true, Ordering::SeqCst);
         }
@@ -135,6 +210,9 @@ impl SupervisorOwner {
         }
         #[cfg(unix)]
         {
+            if self.session {
+                return session::groups(self.group).map(|groups| Some(!groups.is_empty()));
+            }
             if unsafe { kill(-self.group, 0) } != 0 {
                 match std::io::Error::last_os_error().raw_os_error() {
                     Some(3) => return Ok(Some(false)),
@@ -192,8 +270,33 @@ impl SupervisorOwner {
             return Err("Cannot stop owned supervisor processes".into());
         }
         #[cfg(unix)]
-        if unsafe { kill(-self.group, 9) } != 0 {
-            return self.unix_termination_error(std::io::Error::last_os_error().raw_os_error());
+        {
+            if self.session {
+                let groups = match session::groups(self.group) {
+                    Ok(groups) => groups,
+                    Err(error) => {
+                        self.uncertain.store(true, Ordering::SeqCst);
+                        return Err(error);
+                    }
+                };
+                for group in groups {
+                    if unsafe { kill(-group, 9) } != 0 {
+                        match std::io::Error::last_os_error().raw_os_error() {
+                            Some(libc::ESRCH) => continue,
+                            Some(libc::EPERM) => {
+                                self.uncertain.store(true, Ordering::SeqCst);
+                                return Ok(false);
+                            }
+                            _ => {
+                                self.uncertain.store(true, Ordering::SeqCst);
+                                return Err("Cannot stop owned session group".into());
+                            }
+                        }
+                    }
+                }
+            } else if unsafe { kill(-self.group, 9) } != 0 {
+                return self.unix_termination_error(std::io::Error::last_os_error().raw_os_error());
+            }
         }
         Ok(true)
     }
@@ -208,7 +311,10 @@ impl SupervisorOwner {
                 self.uncertain.store(true, Ordering::SeqCst);
                 Ok(false)
             }
-            _ => Err("Cannot stop owned supervisor group".into()),
+            _ => {
+                self.uncertain.store(true, Ordering::SeqCst);
+                Err("Cannot stop owned supervisor group".into())
+            }
         }
     }
     pub fn drain(&self, grace: Duration) -> Result<(), String> {
@@ -285,6 +391,8 @@ mod tests {
             job: 0,
             #[cfg(unix)]
             group: i32::MAX,
+            #[cfg(unix)]
+            session: false,
         };
         assert_eq!(owner.unix_termination_error(Some(3)), Ok(true));
         assert!(owner.drained.load(Ordering::SeqCst));
@@ -387,20 +495,30 @@ mod tests {
     fn owned_child_fixture() {
         match std::env::var("MCP_PROXY_OWNER_FIXTURE").as_deref() {
             Ok("descendant") => std::thread::sleep(Duration::from_secs(60)),
-            Ok("root") => {
+            Ok("root" | "session-root") => {
                 std::io::stdin().read_exact(&mut [0]).unwrap();
-                let _child = Command::new(std::env::current_exe().unwrap())
+                let mut command = Command::new(std::env::current_exe().unwrap());
+                command
                     .args([
                         "--exact",
-                        "supervisor_owner::tests::owned_child_fixture",
+                        &format!(
+                            "{}::owned_child_fixture",
+                            module_path!().split_once("::").unwrap().1
+                        ),
                         "--nocapture",
                     ])
                     .env("MCP_PROXY_OWNER_FIXTURE", "descendant")
                     .stdin(std::process::Stdio::null())
-                    .stdout(std::process::Stdio::null())
-                    .spawn()
-                    .unwrap();
-                println!("owned descendant ready");
+                    .stdout(std::process::Stdio::null());
+                #[cfg(unix)]
+                if std::env::var("MCP_PROXY_OWNER_FIXTURE").as_deref() == Ok("session-root") {
+                    use std::os::unix::process::CommandExt;
+                    command.process_group(0);
+                }
+                // Deliberately orphaned fixture: the parent test verifies containment drains it.
+                #[allow(clippy::zombie_processes)]
+                let _child = command.spawn().unwrap();
+                println!("owned descendant ready {}", _child.id());
                 std::io::stdout().flush().unwrap();
                 std::thread::sleep(Duration::from_secs(60));
             }
@@ -413,7 +531,10 @@ mod tests {
         command
             .args([
                 "--exact",
-                "supervisor_owner::tests::owned_child_fixture",
+                &format!(
+                    "{}::owned_child_fixture",
+                    module_path!().split_once("::").unwrap().1
+                ),
                 "--nocapture",
             ])
             .env("MCP_PROXY_OWNER_FIXTURE", "root")
@@ -439,5 +560,51 @@ mod tests {
         assert_eq!(owner.alive().unwrap(), Some(true));
         owner.drain(Duration::from_millis(40)).unwrap();
         assert_eq!(owner.alive().unwrap(), Some(false));
+    }
+    #[cfg(unix)]
+    #[test]
+    fn private_session_drains_an_independent_mcp_group_after_the_service_dies() {
+        let mut command = Command::new(std::env::current_exe().unwrap());
+        command
+            .args([
+                "--exact",
+                &format!(
+                    "{}::owned_child_fixture",
+                    module_path!().split_once("::").unwrap().1
+                ),
+                "--nocapture",
+            ])
+            .env("MCP_PROXY_OWNER_FIXTURE", "session-root")
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped());
+        SupervisorOwner::prepare_session(&mut command);
+        let mut child = command.spawn().unwrap();
+        let owner = SupervisorOwner::attach_session(&child).unwrap();
+        child.stdin.take().unwrap().write_all(b"g").unwrap();
+        let mut reader = BufReader::new(child.stdout.take().unwrap());
+        let mut line = String::new();
+        let mcp = loop {
+            line.clear();
+            assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+            if line.contains("owned descendant ready") {
+                break line
+                    .split_whitespace()
+                    .last()
+                    .unwrap()
+                    .parse::<u32>()
+                    .unwrap();
+            }
+        };
+        assert!(owner.contains(mcp).unwrap());
+        assert_ne!(unsafe { getpgid(mcp as i32) }, child.id() as i32);
+        child.kill().unwrap();
+        while !SupervisorOwner::child_exited(&mut child).unwrap() {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        // Do not reap the session leader until every owned process group has exited.
+        assert_eq!(owner.alive().unwrap(), Some(true));
+        owner.drain(Duration::ZERO).unwrap();
+        assert_eq!(owner.alive().unwrap(), Some(false));
+        child.wait().unwrap();
     }
 }

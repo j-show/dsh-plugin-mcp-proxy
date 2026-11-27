@@ -2,13 +2,19 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
-import { ProxyIdentity } from '@jshow/app-mcp-proxy/protocol'
-import { DeviceRegistry } from '../../src/host/devices.ts'
+import { ProxyIdentity } from '@jshow/mcp-proxy-protocol'
+import { DeviceRegistry } from '../../src/host/devices'
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), 'proxy-devices-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
-  return { filename: join(root, 'devices.json'), origin: 'https://a.example', maxDevices: 2, maxBytes: 65536, lockTimeoutMs: 5000 }
+  return {
+    filename: join(root, 'devices.json'),
+    origin: 'https://a.example',
+    maxDevices: 2,
+    maxBytes: 65536,
+    lockTimeoutMs: 5000,
+  }
 }
 
 it('persists registered public identities and revocation across plugin restarts', async () => {
@@ -19,7 +25,9 @@ it('persists registered public identities and revocation across plugin restarts'
   await registry.register(identity)
   expect(registry.allows(identity.endpointId)).toBe(true)
   expect((await DeviceRegistry.open(options)).allows(identity.endpointId)).toBe(true)
-  await expect(DeviceRegistry.open({ ...options, origin: 'https://other.example' })).rejects.toThrow('Invalid MCP device registry')
+  await expect(
+    DeviceRegistry.open({ ...options, origin: 'https://other.example' }),
+  ).rejects.toThrow('Invalid MCP device registry')
   expect(await readFile(options.filename, 'utf8')).not.toContain('PRIVATE KEY')
   await registry.revoke(identity.endpointId)
   const restarted = await DeviceRegistry.open(options)
