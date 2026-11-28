@@ -54,9 +54,6 @@
 - Generated work, caches, private profiles and reports stay in .local; command logs
   go under repository logs. Preserve development identities, unknown URI/services
   and personal browser state; never disable TLS/authentication or copy credentials.
-- Native product, installer, interactive browser, models and unverified platforms
-  have separate evidence. Windows product has five cases; Mac/Linux three. Keep
-  both Mac targets and the explicit Intel DMG deferral; skips prove no acceptance.
 - For product receipts, installer scope and browser archive staging, follow [application tooling](scripts/AGENTS.md).
 - The repository root owns JS/TS quality scripts, Oxlint/Oxfmt dependencies and configuration. Run pnpm -w check or pnpm -w check:fix from this package. Exclude
   generated outputs, require explained next-line exceptions and reject unused

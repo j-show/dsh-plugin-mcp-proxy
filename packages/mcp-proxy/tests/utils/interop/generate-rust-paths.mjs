@@ -20,11 +20,16 @@ for (const platform of ['posix', 'win32']) {
       {
         name: 'fixture-path-platform',
         enforce: 'pre',
+        transform(code, id) {
+          // Vite externalizes Node builtins before resolving them through plugins.
+          if (/\/tests\/reference\/local\/(?:managed-settings|config)\.ts$/.test(id))
+            return code.replace("from 'node:path'", "from 'virtual:fixture-path-platform'")
+        },
         resolveId(id) {
-          if (id === 'node:path') return '\0fixture-path-platform'
+          if (id === 'virtual:fixture-path-platform') return '\0' + id
         },
         load(id) {
-          if (id === '\0fixture-path-platform')
+          if (id === '\0virtual:fixture-path-platform')
             return `import { ${platform} as path } from 'node:path'; export const resolve = path.resolve; export const isAbsolute = path.isAbsolute;`
         },
       },

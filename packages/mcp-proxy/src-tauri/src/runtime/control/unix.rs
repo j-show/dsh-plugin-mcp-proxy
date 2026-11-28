@@ -54,38 +54,55 @@ fn identity(pid: u32) -> io::Result<Identity> {
     }
     #[cfg(target_os = "macos")]
     {
-        #[link(name = "proc")]
-        unsafe extern "C" {}
-        let mut info: libc::proc_bsdinfo = unsafe { std::mem::zeroed() };
-        if unsafe {
-            libc::proc_pidinfo(
-                pid as i32,
-                libc::PROC_PIDTBSDINFO,
-                0,
-                std::ptr::addr_of_mut!(info).cast(),
-                std::mem::size_of_val(&info) as i32,
-            )
-        } != std::mem::size_of_val(&info) as i32
-        {
-            return Err(io::Error::last_os_error());
-        }
+        let info = macos_process_info(pid)?;
         let mut bytes = vec![0u8; libc::PROC_PIDPATHINFO_MAXSIZE as usize];
         let count = unsafe {
             libc::proc_pidpath(pid as i32, bytes.as_mut_ptr().cast(), bytes.len() as u32)
         };
         if count <= 0 {
-            return Err(io::Error::last_os_error());
+            let error = io::Error::last_os_error();
+            // The image query can fail while the process still exists.
+            macos_process_info(pid)?;
+            return Err(io::Error::other(error));
         }
         let end = bytes.iter().position(|b| *b == 0).unwrap_or(count as usize);
         let image = fs::canonicalize(
             std::str::from_utf8(&bytes[..end]).map_err(|_| io::ErrorKind::InvalidData)?,
-        )?;
+        )
+        .map_err(io::Error::other)?;
         Ok(Identity {
             pid,
             created: format!("{}:{}", info.pbi_start_tvsec, info.pbi_start_tvusec),
             image,
         })
     }
+}
+#[cfg(target_os = "macos")]
+fn macos_process_info(pid: u32) -> io::Result<libc::proc_bsdinfo> {
+    #[link(name = "proc")]
+    unsafe extern "C" {}
+    let mut info: libc::proc_bsdinfo = unsafe { std::mem::zeroed() };
+    let size = std::mem::size_of_val(&info) as i32;
+    let length = unsafe {
+        libc::proc_pidinfo(
+            pid as i32,
+            libc::PROC_PIDTBSDINFO,
+            0,
+            std::ptr::addr_of_mut!(info).cast(),
+            size,
+        )
+    };
+    if length == size {
+        return Ok(info);
+    }
+    if length != 0 {
+        return Err(io::ErrorKind::InvalidData.into());
+    }
+    let error = io::Error::last_os_error();
+    if error.raw_os_error() == Some(libc::ESRCH) {
+        return Err(io::Error::new(io::ErrorKind::NotFound, error));
+    }
+    Err(io::Error::other(error))
 }
 pub(super) struct Listener {
     listener: UnixListener,
@@ -180,20 +197,20 @@ impl Listener {
         ))
     }
     pub async fn accept(&mut self) -> Result<BoxIo, RuntimeError> {
-        let (stream, _) = self
-            .listener
-            .accept()
-            .await
-            .map_err(|_| RuntimeError::Unavailable)?;
-        if stream
-            .peer_cred()
-            .map_err(|_| RuntimeError::Unavailable)?
-            .uid()
-            != unsafe { libc::geteuid() }
-        {
-            return Err(RuntimeError::Unavailable);
+        loop {
+            let (stream, _) = self
+                .listener
+                .accept()
+                .await
+                .map_err(|_| RuntimeError::Unavailable)?;
+            // A peer can disconnect before its credentials are read.
+            if stream
+                .peer_cred()
+                .is_ok_and(|credentials| credentials.uid() == unsafe { libc::geteuid() })
+            {
+                return Ok(Box::new(stream));
+            }
         }
-        Ok(Box::new(stream))
     }
 }
 impl Drop for Listener {
@@ -240,4 +257,25 @@ pub(super) async fn connect(
         return Err(RuntimeError::Unavailable);
     }
     Ok((Box::new(stream), peer))
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod tests {
+    use super::*;
+    use std::process::{Command, Stdio};
+
+    #[test]
+    fn recognizes_the_exit_of_a_verified_macos_process() {
+        let mut child = Command::new("/bin/cat")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        let pid = child.id();
+        let peer = Peer::from_pid(pid);
+        assert!(child.wait().unwrap().success());
+
+        assert!(peer.unwrap().exited().unwrap());
+        assert!(Peer::lookup(pid).unwrap().is_none());
+    }
 }

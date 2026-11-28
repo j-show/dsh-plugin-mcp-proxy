@@ -55,6 +55,6 @@ Tauri 使用已准备的私有环境并启动 Vite。插件同时监听服务端
 - **原生验收。** 平台打包后，运行 `pnpm -F jshow-mcp-proxy test:product --target win-64` 和 `pnpm -F jshow-mcp-proxy exec node scripts/acceptance/installer.mjs --target win-64`，将示例目标替换为实际构建目标。Windows 执行当前用户的 NSIS 安装与卸载，macOS 挂载 DMG，Linux 解包 DEB。
 - **浏览器验收。** 两个交付包打包后，在交互式 Windows 桌面运行 `pnpm -F jshow-mcp-proxy test:browser --target win-64 --plugin-release ../dsh-plugin/release/release.json`。发布元数据路径相对于应用包解析。夹具复制元数据指定的归档并校验哈希。`--preflight` 检查环境，`--startup-only` 验证 Chrome、Edge 和 DSH 冷启动。
 
-`pnpm verify --release` 会打包插件，并把发布元数据传给 Windows 浏览器验收。用 `pnpm verify --release --plan` 可预览当前宿主的步骤。默认 CI 暂缓 Intel DMG 验证。产品、安装器、浏览器和真实模型分别记录验收证据。
+`pnpm verify --release` 会打包插件，并把发布元数据传给 Windows 浏览器验收。用 `pnpm verify --release --plan` 可预览当前宿主的步骤。默认 CI 跳过 Intel DMG 验证。本地验收 Intel 构建时，上述两条原生验收命令均传入 `--target mac-intel`。产品、安装器、浏览器和真实模型分别记录验收证据。
 
 项目采用 MIT 许可证，交付物保留项目许可证和依赖声明。

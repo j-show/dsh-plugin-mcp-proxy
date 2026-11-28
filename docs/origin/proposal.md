@@ -489,13 +489,17 @@ pnpm 安装可能替换包链接，长驻 Node 进程的模块路径缓存可能
 
 2026-11-27 在 Windows 连续两轮通过原生宿主验收，成功报告写入 `.local/reports/native-host.json`。win-64 产品 5 项、NSIS 安装及卸载、Rust 互操作和浏览器预检均通过。复查时 `.local/acceptance/` 为空。本轮未执行浏览器完整交互矩阵及 macOS/Linux 打包。
 
+2026-11-27 在 Intel Mac（macOS 15.7.9）使用 Node 22.23.5 和 Rust 1.94.1 运行 `pnpm build:app:mac:intel`，生成 `release/mac-intel/mcp-proxy_0.1.0_x64.dmg`。修复了 Darwin 进程退出判定和断开对端引起的控制监听中止。产品用例改用包内独立目录，避开系统临时目录的 `/var` 链接。路径兼容向量按各自平台生成。
+
+同一构建的 DMG 校验、只读挂载、程序与资源校验和 CLI 均通过。产品 3 项全部通过，零跳过，服务槽位在验收前后均为空闲，测试目录已清理。报告为应用包内 `.local/reports/installer-mac-intel.json` 和 `.local/reports/product-mac-intel.json`。DMG SHA-256 为 `e9e68ae4bfd1e11ee6867cdaba859fe7b1c7c14b9d9351ad1931cca9e6556b29`。同轮 Rust 核心 77 项、打包相关测试 24 项和 `pnpm check` 通过。
+
 先运行 pnpm check、pnpm test，再运行 `pnpm -F jshow-mcp-proxy test:rust:interop` 检查身份证明、凭据、存储、TLS、MCP 和 DSH 双来源通道。`pnpm -F jshow-mcp-proxy test:rust:host` 单独验证空 PATH 下的原生进程。发布和原生验证计划分别记录这两步的结果。pnpm verify --plan 查看核心计划，pnpm verify --release --plan 查看平台计划，执行时去掉 --plan。CI 安装冻结锁文件并显式构建 protocol；保留失败步骤的日志，核心检查通过后运行原生阶段。根验证记录在 logs/verify，包内报告在 .local/reports。
 
 原生构建后，从应用包执行 `pnpm test:product --target <目标>` 和 `node scripts/acceptance/installer.mjs --target <目标>`。Windows 五项产品用例要求全过，分别为后台投递文件并读回、目录确认前停止并回收、调用目录凭据优先级、URI 接受与拒绝后的单次转发；Mac/Linux 运行前三项。安装器单独验证：Windows 当前用户真实安装、CLI、注册和普通卸载恢复；Mac 挂载只读镜像、Linux 提取 deb，只记录实际执行范围。空闲服务位、初始 URI/安装归属和精确产物收据是操作前提。
 
 截至 2026-11-22，已记录的本地 Windows Rust 切换验证包括 x86（WoW64）、x64 各五项产品用例零跳过，以及两个真实 NSIS 安装/卸载；2026-11-21 对应工作树的 pnpm check 和 pnpm test 通过（JS/TS 644 通过、9 跳过，Rust 核心76、桌面17、URI 1）。后续 Windows x64 单独验证了实际 Tauri dev 修改/恢复 Rust 后两次自动重启并就绪，以及不执行 init:gen 的包内 build：从 NSIS 解出的程序返回临时标记，逐字节恢复源码并更新修改时间后重建，安装包内探针消失。两套生成配置哈希未变。仓库还验证了手动 run init 的执行顺序和普通 install 不触发初始化。这些记录对应各自版本，不代表本次文档整理重新运行过产品。
 
-原生 Mac/Linux 的上述切换、真实 32 位 Windows、完整 Chrome/Edge × 传输 × 故障、模型、多用户及多设备矩阵均待独立验收。Intel DMG 在原 CI 宿主暂缓，保留 mac_intel_runner 手动重试。历史 Electron/Node 及先前 CI 浏览器结果只作相应版本的证据。具体 A1–A7 判据见[需求](requirement.md#产品验收边界)。
+原生 macOS ARM/Linux 的打包验收、真实 32 位 Windows、完整 Chrome/Edge × 传输 × 故障、模型、多用户及多设备矩阵均待独立验收。默认 CI 跳过 Intel DMG，保留 `mac_intel_runner` 手动重试。历史 Electron/Node 及先前 CI 浏览器结果只作相应版本的证据。具体 A1–A7 判据见[需求](requirement.md#产品验收边界)。
 
 下表是 2026-11-21 切换验收时绑定的安装包，供辨别验证范围。2026-11-22 的包内增量构建使用另一份本地产物。
 

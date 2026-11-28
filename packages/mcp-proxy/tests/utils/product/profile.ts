@@ -3,8 +3,7 @@ import { expect, onTestFinished } from 'vitest'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createServer } from 'node:https'
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { WebSocketServer } from 'ws'
@@ -15,6 +14,7 @@ import {
   type ProxyFrame,
 } from '@jshow/mcp-proxy-protocol'
 import { nativeControl } from '../../../scripts/runtime/control.mjs'
+import { createTestDirectory } from '../../../scripts/acceptance/workspace.mjs'
 import { acquireServiceSlot } from '../../runtime/product-service-slot'
 
 const packageRoot = resolve(import.meta.dirname, '../../..')
@@ -26,7 +26,7 @@ export async function nativeProfile(acknowledge: boolean, projectEnvironment = f
     throw new Error(
       'Native product tests require the exact executable, qualified runtime and isolated data',
     )
-  const root = await mkdtemp(join(tmpdir(), 'mcp-native-product-')),
+  const root = await createTestDirectory(packageRoot, 'test-product-' + randomUUID()),
     home = join(root, 'home'),
     workspace = join(root, 'workspace'),
     settings = join(root, 'settings.json')

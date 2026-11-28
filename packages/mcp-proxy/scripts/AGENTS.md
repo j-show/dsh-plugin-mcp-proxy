@@ -34,7 +34,7 @@
 
 - Keep purpose groups build/, package/, runtime/, init/, browser/, acceptance/, command/ and process/. Fixed targets live in build/targets.json. runtime/build-runtime-lock.json applies only to build-time Node tooling, never a product runtime. Preserve the manual protocol prerequisite and test-helper ownership.
 
-- Use acceptance/workspace.mjs for fixed suite directories under `.local/acceptance/`. Keep machine-wide acceptance locking and per-suite ownership checks. Each cold browser installation and profile needs a fresh, named slot. Keep sanitized reports in `.local/reports/` for CI. Hold the staging or runtime lock for the lifetime of its fixed working directory.
+- Use acceptance/workspace.mjs for suite directories under `.local/acceptance/`. Create each product profile in a separate `test-product-*` directory. This avoids system aliases such as macOS `/var` and preserves unresolved profiles across suite resets. Keep machine-wide locks and per-suite ownership checks. Give each cold browser installation and profile a fresh, named slot. Keep sanitized reports in `.local/reports/` for CI.
 
 - Application dev invokes Tauri CLI directly with the generated private config after manual initialization. Do not move a standalone registration preload into predev or restore it on dev. Manual generation keeps internal ownership scopes; stop the Tauri session before clean/build.
 

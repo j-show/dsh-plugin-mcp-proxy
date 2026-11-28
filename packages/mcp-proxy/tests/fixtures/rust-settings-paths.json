@@ -36,15 +36,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "D:\\fixture\\work\\data",
+          "cwd": "/fixture/work/data",
           "roots": [
-            "D:\\fixture\\work\\data",
-            "D:\\fixture\\root"
+            "/fixture/work/data",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -56,9 +56,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -68,7 +68,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "D:\\fixture\\work\\data",
+          "caFile": "/fixture/work/data",
           "mode": "device"
         }
       ]
@@ -111,15 +111,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "D:\\absolute\\b",
+          "cwd": "/absolute/b",
           "roots": [
-            "D:\\absolute\\b",
-            "D:\\fixture\\root"
+            "/absolute/b",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -131,9 +131,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -143,7 +143,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "D:\\absolute\\b",
+          "caFile": "/absolute/b",
           "mode": "device"
         }
       ]
@@ -186,15 +186,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "\\\\server\\a\\b",
+          "cwd": "/server/b",
           "roots": [
-            "\\\\server\\a\\b",
-            "D:\\fixture\\root"
+            "/server/b",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -206,9 +206,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -218,7 +218,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "\\\\server\\a\\b",
+          "caFile": "/server/b",
           "mode": "device"
         }
       ]
@@ -261,15 +261,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "D:\\data",
+          "cwd": "/data",
           "roots": [
-            "D:\\data",
-            "D:\\fixture\\root"
+            "/data",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -281,9 +281,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -293,7 +293,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "D:\\data",
+          "caFile": "/data",
           "mode": "device"
         }
       ]
@@ -336,15 +336,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "D:\\fixture\\workspace\\a\\b",
+          "cwd": "/fixture/workspace/a\\b",
           "roots": [
-            "D:\\fixture\\workspace\\a\\b",
-            "D:\\fixture\\root"
+            "/fixture/workspace/a\\b",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -356,9 +356,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -368,7 +368,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "D:\\fixture\\config\\a\\b",
+          "caFile": "/fixture/config/a\\b",
           "mode": "device"
         }
       ]
@@ -411,15 +411,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace",
-            "D:\\fixture\\root"
+            "/fixture/workspace",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -431,9 +431,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -443,7 +443,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "D:\\fixture\\config",
+          "caFile": "/fixture/config",
           "mode": "device"
         }
       ]
@@ -486,15 +486,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "D:\\",
+          "cwd": "/",
           "roots": [
-            "D:\\",
-            "D:\\fixture\\root"
+            "/",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -506,9 +506,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -518,7 +518,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "D:\\",
+          "caFile": "/",
           "mode": "device"
         }
       ]
@@ -561,15 +561,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "D:\\",
+          "cwd": "/",
           "roots": [
-            "D:\\",
-            "D:\\fixture\\root"
+            "/",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -581,9 +581,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -593,7 +593,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "D:\\",
+          "caFile": "/",
           "mode": "device"
         }
       ]
@@ -636,15 +636,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "D:\\fixture\\workspace\\文件",
+          "cwd": "/fixture/workspace/文件",
           "roots": [
-            "D:\\fixture\\workspace\\文件",
-            "D:\\fixture\\root"
+            "/fixture/workspace/文件",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -656,9 +656,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -668,7 +668,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "D:\\fixture\\config\\文件",
+          "caFile": "/fixture/config/文件",
           "mode": "device"
         }
       ]
@@ -711,15 +711,15 @@
     },
     "expected": {
       "version": 2,
-      "directory": "D:\\fixture\\workspace",
-      "identityFile": "D:\\fixture\\config\\identity.yaml",
+      "directory": "/fixture/workspace",
+      "identityFile": "/fixture/config/identity.yaml",
       "services": [
         {
           "service": "files",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace",
-            "D:\\fixture\\root"
+            "/fixture/workspace",
+            "/fixture/root"
           ],
           "transport": "stdio",
           "command": "fixture",
@@ -731,9 +731,9 @@
           "url": "https://mcp.example.test/mcp",
           "headers": {},
           "transport": "sse",
-          "cwd": "D:\\fixture\\workspace",
+          "cwd": "/fixture/workspace",
           "roots": [
-            "D:\\fixture\\workspace"
+            "/fixture/workspace"
           ]
         }
       ],
@@ -743,7 +743,7 @@
           "origin": "https://dsh.example.test",
           "enabled": true,
           "identityRef": "FIXTURE",
-          "caFile": "D:\\fixture\\config\\ca.pem",
+          "caFile": "/fixture/config/ca.pem",
           "mode": "device"
         }
       ]
