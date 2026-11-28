@@ -57,7 +57,7 @@ flowchart LR
 - M2. 根目录 `pnpm build:app` 调用应用包的 `build` 打包当前宿主目标。指定平台时使用根目录的 `build:app:win`、`build:app:mac`、`build:app:linux` 或对应单架构命令，安装包和回执写入 `packages/mcp-proxy/release/<target>/`。根目录 `pnpm build:plugin` 调用插件包的 `build:package`，归档和安装器直接写入 `packages/dsh-plugin/release/`。Windows 使用 NSIS 安装包，构建需要项目声明的工具与网络依赖。
 - M3. 用户批准为固定 DSH `0.1.6-alpha.2` 附带最小兼容补丁，保留必须读取的会话事件语义。不得以迁移为由把执行绑定事件改为可忽略、绕过未知事件拒绝或静默覆盖其他补丁。未来版本需要重新验证兼容性。
 
-- M4. 本地桌面采用 Tauri 和系统 WebView，提供 Windows x86/x64 NSIS、macOS Intel/ARM DMG、Ubuntu x64 deb。每次平台打包只编译一次应用前端，各架构复用同一份 dist，根目录提供显式目标命令。原 Intel CI 宿主的 DMG 验证暂缓，保留目标并允许手工选另一台 Mac 重试。
+- M4. 本地桌面采用 Tauri 和系统 WebView，提供 Windows x86/x64 NSIS、macOS Intel/ARM DMG、Ubuntu x64 deb。每次平台打包只编译一次应用前端，各架构复用同一份 dist，根目录提供显式目标命令。默认 CI 打包并验收两种 DMG，Intel 支持手动更换 runner。
 - M5. 本地桌面、监督、后台服务、维护与 URI 使用 Rust。桌面产品必须在没有 Node 的环境中完成启动、配对、管理及退出。产品自身不携带 Node、本地 DSH CLI/profile 或 JS sidecar。保留前端、远端协议和既有配置/身份。构建时 Node/Vite、远端 DSH 及外部 MCP 程序自己的解释器独立。
 
 ## 能力范围

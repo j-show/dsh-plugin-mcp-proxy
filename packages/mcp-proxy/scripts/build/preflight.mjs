@@ -182,7 +182,7 @@ export async function nativePrerequisites(platform, env = process.env, invoke = 
       'DMG tools',
       'hdiutil',
       ['help'],
-      'Use macOS system hdiutil; Intel DMG remains deferred unless explicitly selected.',
+      'Use the macOS system hdiutil on the packaging host.',
       false,
     )
   } else if (platform === 'linux') {

@@ -14,7 +14,7 @@ do not reference another checkout or copy personal profiles, credentials or cach
 4. Run `pnpm verify` for core checks. Native changes also require
    `pnpm verify --release`, which checks the host packaging tools (preview with `--plan`, choose an affected `--target` as needed).
    Local and CI use the same plan, including Rust, exact-build product/installer checks and Windows browser E2E.
-   Native cases require zero skips and a free service slot; Intel DMG remains explicitly deferred.
+   Native cases require zero skips and a free service slot.
 5. Update affected README/AGENTS and the requirements and technical proposal. Describe behavior, verification and remaining
    product acceptance in the PR. Do not mark skipped tests as passing.
 
