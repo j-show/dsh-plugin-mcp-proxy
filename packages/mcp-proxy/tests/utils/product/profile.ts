@@ -15,24 +15,26 @@ import {
 } from '@jshow/mcp-proxy-protocol'
 import { nativeControl } from '../../../scripts/runtime/control.mjs'
 import { createTestDirectory } from '../../../scripts/acceptance/workspace.mjs'
-import { compileDesktopProbe, nativeProbe } from '../../../scripts/browser/native.mjs'
+import { nativeProbe } from '../../../scripts/browser/native.mjs'
 import { acquireServiceSlot } from '../../runtime/product-service-slot'
 
 const packageRoot = resolve(import.meta.dirname, '../../..')
 export async function nativeProfile(acknowledge: boolean, projectEnvironment = false) {
   const executable = process.env.MCP_PROXY_DESKTOP_EXE,
     runtime = process.env.MCP_PROXY_DESKTOP_RUNTIME,
-    data = process.env.MCP_PROXY_DESKTOP_DATA
+    data = process.env.MCP_PROXY_DESKTOP_DATA,
+    desktopProbe = process.env.MCP_PROXY_PRODUCT_DESKTOP_PROBE
   if (!executable || !runtime || !data)
     throw new Error(
       'Native product tests require the exact executable, qualified runtime and isolated data',
     )
+  if (process.platform === 'win32' && !desktopProbe)
+    throw new Error('Windows product tests require the desktop probe from product acceptance')
   const root = await createTestDirectory(packageRoot, 'test-product-' + randomUUID()),
     home = join(root, 'home'),
     workspace = join(root, 'workspace'),
     settings = join(root, 'settings.json')
-  if (process.platform === 'win32')
-    await nativeProbe(await compileDesktopProbe(root), 'protect-state', root)
+  if (desktopProbe) await nativeProbe(desktopProbe, 'protect-state', root)
   for (const path of [home, workspace, join(root, 'os-home')]) await mkdir(path)
   const env: NodeJS.ProcessEnv = {
     ...process.env,

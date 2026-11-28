@@ -13,6 +13,7 @@ import {
 import { prepareReports, withAcceptanceWorkspace } from './workspace.mjs'
 import { packageBin } from '../command/bin.mjs'
 import { relaunchBuildRuntime } from '../runtime/build-runtime.mjs'
+import { compileDesktopProbe } from '../browser/native.mjs'
 import { parseArgs } from 'node:util'
 import { verifyDesktopRuntime } from '../runtime/inventory.mjs'
 const root = resolve(import.meta.dirname, '../..')
@@ -48,6 +49,8 @@ async function main() {
             async () => {
               const data = join(state, 'desktop-data')
               await mkdir(data)
+              const desktopProbe =
+                process.platform === 'win32' ? await compileDesktopProbe(state) : undefined
               const child = spawn(
                 process.execPath,
                 [
@@ -79,6 +82,7 @@ async function main() {
                     MCP_PROXY_DESKTOP_EXE: build.executable,
                     MCP_PROXY_DESKTOP_RUNTIME: build.runtime,
                     MCP_PROXY_DESKTOP_DATA: data,
+                    MCP_PROXY_PRODUCT_DESKTOP_PROBE: desktopProbe,
                   },
                 },
               )
