@@ -47,7 +47,6 @@ const report = {
   plan: steps,
   executions: [],
   unverified: [
-    'Intel DMG unless explicitly selected',
     'real model / multi-device / cross-user / history / release matrix; docs/origin/proposal.md#验证与证据',
   ],
 }

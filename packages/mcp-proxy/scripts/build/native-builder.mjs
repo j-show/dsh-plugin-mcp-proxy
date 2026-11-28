@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { nativeSourceDigest } from './native-source.mjs'
 const builds = new Map()
+export const WINDOWS_URI_BUILD_TIMEOUT_MS = 10 * 60_000
 /** Compile and copy the GUI-subsystem helper for the explicitly selected Windows target. */
 export async function compileWindowsUriHelper(
   destination,

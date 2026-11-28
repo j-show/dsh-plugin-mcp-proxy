@@ -499,7 +499,9 @@ pnpm 安装可能替换包链接，长驻 Node 进程的模块路径缓存可能
 
 截至 2026-11-22，已记录的本地 Windows Rust 切换验证包括 x86（WoW64）、x64 各五项产品用例零跳过，以及两个真实 NSIS 安装/卸载；2026-11-21 对应工作树的 pnpm check 和 pnpm test 通过（JS/TS 644 通过、9 跳过，Rust 核心76、桌面17、URI 1）。后续 Windows x64 单独验证了实际 Tauri dev 修改/恢复 Rust 后两次自动重启并就绪，以及不执行 init:gen 的包内 build：从 NSIS 解出的程序返回临时标记，逐字节恢复源码并更新修改时间后重建，安装包内探针消失。两套生成配置哈希未变。仓库还验证了手动 run init 的执行顺序和普通 install 不触发初始化。这些记录对应各自版本，不代表本次文档整理重新运行过产品。
 
-原生 macOS ARM/Linux 的打包验收、真实 32 位 Windows、完整 Chrome/Edge × 传输 × 故障、模型、多用户及多设备矩阵均待独立验收。默认 CI 跳过 Intel DMG，保留 `mac_intel_runner` 手动重试。历史 Electron/Node 及先前 CI 浏览器结果只作相应版本的证据。具体 A1–A7 判据见[需求](requirement.md#产品验收边界)。
+2026-11-28 的 [GitHub Actions 运行](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46152281492) 通过 macOS ARM 和 Linux 原生任务。Windows 在原生套件首次编译 URI helper 时耗尽 240 秒的子进程时限。打包与 URI 测试现共用 10 分钟的工具调用时限，测试为工具链目标安装和 Cargo 编译分别预留时间。CI 通过 `macos-15-intel` 默认排入 Intel DMG 打包、安装包与产品验收，手动运行可覆盖 Intel runner 标签。
+
+真实 32 位 Windows、完整 Chrome/Edge × 传输 × 故障、模型、多用户及多设备矩阵均待独立验收。历史 Electron/Node 及先前 CI 浏览器结果只作相应版本的证据。具体 A1–A7 判据见[需求](requirement.md#产品验收边界)。
 
 下表是 2026-11-21 切换验收时绑定的安装包，供辨别验证范围。2026-11-22 的包内增量构建使用另一份本地产物。
 

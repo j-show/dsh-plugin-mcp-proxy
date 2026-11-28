@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mac_intel_runner:
-        description: "Optional Mac x64 runner label for retry; empty keeps Intel DMG deferred"
+        description: "Override the default macos-15-intel runner label"
         required: false
         default: ""
         type: string

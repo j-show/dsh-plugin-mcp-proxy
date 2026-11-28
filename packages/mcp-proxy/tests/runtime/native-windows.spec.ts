@@ -5,20 +5,27 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { beforeAll, expect, it, onTestFinished } from 'vitest'
 import { createHash, randomUUID } from 'node:crypto'
-import { compileWindowsUriHelper } from '../../scripts/build/native-builder'
+import {
+  compileWindowsUriHelper,
+  WINDOWS_URI_BUILD_TIMEOUT_MS,
+} from '../../scripts/build/native-builder'
 import { installWindowsUri, uninstallWindowsUri } from '../reference/runtime/windows-install'
 import { extendWin32ProcessBindings } from '@deepseek-ai/dsh-win32-process'
 
+// rustup and Cargo each get the build timeout on a cold runner.
+const helperSetupTimeoutMs = 2 * WINDOWS_URI_BUILD_TIMEOUT_MS + 30_000
 let hostHelper: Buffer
 beforeAll(async () => {
   if (process.platform !== 'win32') return
   const directory = await mkdtemp(join(tmpdir(), 'mcp-uri-host-'))
   try {
-    hostHelper = await readFile(await compileWindowsUriHelper(directory, 240000))
+    hostHelper = await readFile(
+      await compileWindowsUriHelper(directory, WINDOWS_URI_BUILD_TIMEOUT_MS),
+    )
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
-}, 300000)
+}, helperSetupTimeoutMs)
 
 async function copyHostHelper(directory: string) {
   await mkdir(directory, { recursive: true })
@@ -48,11 +55,13 @@ it.skipIf(process.platform !== 'win32').each([
   { target: 'i686-pc-windows-msvc', machine: 0x14c },
 ])(
   'builds a native URI entry without a CLR runtime dependency for $target',
-  { timeout: 300000 },
+  { timeout: helperSetupTimeoutMs },
   async ({ target, machine }) => {
     const root = await mkdtemp(join(tmpdir(), 'mcp-uri-rust-'))
     onTestFinished(() => rm(root, { recursive: true, force: true }))
-    const bytes = await readFile(await compileWindowsUriHelper(root, 240000, target))
+    const bytes = await readFile(
+      await compileWindowsUriHelper(root, WINDOWS_URI_BUILD_TIMEOUT_MS, target),
+    )
     const pe = bytes.readUInt32LE(0x3c)
     const optional = pe + 24
     expect(bytes.readUInt16LE(pe + 4)).toBe(machine)

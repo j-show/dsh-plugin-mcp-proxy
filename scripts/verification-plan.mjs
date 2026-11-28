@@ -21,7 +21,7 @@ export function verificationPlan(mode, platform, arch, target) {
   ]
   if (mode === 'core') return core
   if (!target && platform === 'darwin' && arch !== 'arm64')
-    throw new Error('Intel DMG is deferred; retry with explicit --target mac-intel on another Mac')
+    throw new Error('Use explicit --target mac-intel for Intel Mac verification')
   const group =
     target ?? (platform === 'win32' ? 'win' : platform === 'darwin' ? 'mac-arm' : 'linux')
   const targets = appBuildPlan(group, platform)
