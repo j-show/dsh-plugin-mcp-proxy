@@ -2422,6 +2422,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-dialog",
  "tauri-plugin-single-instance",
+ "tauri-winres",
  "tokio",
  "tokio-rustls",
  "tokio-tungstenite",

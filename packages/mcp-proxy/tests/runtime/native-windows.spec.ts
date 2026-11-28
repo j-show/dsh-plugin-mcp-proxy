@@ -54,7 +54,7 @@ it.skipIf(process.platform !== 'win32').each([
   { target: 'x86_64-pc-windows-msvc', machine: 0x8664 },
   { target: 'i686-pc-windows-msvc', machine: 0x14c },
 ])(
-  'builds a native URI entry without a CLR runtime dependency for $target',
+  'builds a branded native URI entry without a CLR runtime dependency for $target',
   { timeout: helperSetupTimeoutMs },
   async ({ target, machine }) => {
     const root = await mkdtemp(join(tmpdir(), 'mcp-uri-rust-'))
@@ -68,6 +68,13 @@ it.skipIf(process.platform !== 'win32').each([
     const directories = optional + (bytes.readUInt16LE(optional) === 0x20b ? 112 : 96)
     expect(bytes.readUInt32LE(directories + 14 * 8)).toBe(0)
     expect(bytes.readUInt16LE(optional + 68)).toBe(2) // GUI subsystem: no console flash.
+    // Windows uses FileDescription for the handler's name in the browser prompt.
+    const key = Buffer.from('FileDescription\0', 'utf16le')
+    const description = bytes.indexOf(key)
+    expect(description).toBeGreaterThan(0)
+    const value = (description + key.length + 3) & ~3
+    const brand = Buffer.from('mcp-proxy\0', 'utf16le')
+    expect(bytes.subarray(value, value + brand.length)).toEqual(brand)
   },
 )
 

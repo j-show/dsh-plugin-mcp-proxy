@@ -82,6 +82,11 @@ fn main() {
     // Pure runtime-core tests do not require WebView tooling or prepared Node resources.
     // Default desktop builds retain the existing binding and Tauri build behavior below.
     if std::env::var_os("CARGO_FEATURE_DESKTOP").is_none() {
+        #[cfg(windows)]
+        tauri_winres::WindowsResource::new()
+            .set("FileDescription", env!("CARGO_PKG_NAME"))
+            .compile_for(&["mcp-proxy-uri"])
+            .expect("Cannot add Windows URI launcher version metadata");
         return;
     }
     println!("cargo:rerun-if-env-changed=MCP_PROXY_RUNTIME_SHA256");

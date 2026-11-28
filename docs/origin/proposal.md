@@ -505,6 +505,8 @@ pnpm 安装可能替换包链接，长驻 Node 进程的模块路径缓存可能
 
 [后续 temp 分支运行](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46157351939) 通过 Windows x64/x86 安装包验收及每目标 5 项产品用例，并通过 Chrome/Edge 冷启动矩阵。完整浏览器验收在校验原生 v1 URI 回执时失败。夹具现按原生注册写入的路径拼写计算 owner，并调用同一打包应用的 `--uninstall` 清理本轮 URI。
 
+[下一轮运行](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46160469428) 通过 URI 回执校验，在 Chrome 首次配对时未能识别原生确认按钮。该轮 NSIS 内的独立 URI helper 缺少 PE 版本资源，Windows 查询程序显示名称时会回退到文件显示名称。独立构建为两个 Windows 架构嵌入 `mcp-proxy` 的 `FileDescription`，保留浏览器原生协议提示的检查条件。
+
 真实 32 位 Windows、完整 Chrome/Edge × 传输 × 故障、模型、多用户及多设备矩阵均待独立验收。历史 Electron/Node 及先前 CI 浏览器结果只作相应版本的证据。具体 A1–A7 判据见[需求](requirement.md#产品验收边界)。
 
 下表是 2026-11-21 切换验收时绑定的安装包，供辨别验证范围。2026-11-22 的包内增量构建使用另一份本地产物。

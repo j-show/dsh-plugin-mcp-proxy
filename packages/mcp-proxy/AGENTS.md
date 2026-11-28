@@ -49,8 +49,9 @@
   Native forwarding verifies the OS server and never replays after dispatch.
 - Keep Windows URI sources in src-tauri and UIA test tools under
   scripts/native/desktop-probe. No .NET prerequisites or shipped UIA helper. Preserve
-  LOCALAPPDATA across activation. NSIS removes owned URI state before runtime files
-  and aborts on any ownership/cleanup error.
+  LOCALAPPDATA across activation and `mcp-proxy` as the Windows launcher's PE file
+  description for browser consent. NSIS removes owned URI state before runtime
+  files and aborts on any ownership/cleanup error.
 - Generated work, caches, private profiles and reports stay in .local; command logs
   go under repository logs. Preserve development identities, unknown URI/services
   and personal browser state; never disable TLS/authentication or copy credentials.
