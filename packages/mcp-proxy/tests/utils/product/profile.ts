@@ -15,6 +15,7 @@ import {
 } from '@jshow/mcp-proxy-protocol'
 import { nativeControl } from '../../../scripts/runtime/control.mjs'
 import { createTestDirectory } from '../../../scripts/acceptance/workspace.mjs'
+import { compileDesktopProbe, nativeProbe } from '../../../scripts/browser/native.mjs'
 import { acquireServiceSlot } from '../../runtime/product-service-slot'
 
 const packageRoot = resolve(import.meta.dirname, '../../..')
@@ -30,6 +31,8 @@ export async function nativeProfile(acknowledge: boolean, projectEnvironment = f
     home = join(root, 'home'),
     workspace = join(root, 'workspace'),
     settings = join(root, 'settings.json')
+  if (process.platform === 'win32')
+    await nativeProbe(await compileDesktopProbe(root), 'protect-state', root)
   for (const path of [home, workspace, join(root, 'os-home')]) await mkdir(path)
   const env: NodeJS.ProcessEnv = {
     ...process.env,

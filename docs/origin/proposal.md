@@ -501,6 +501,8 @@ pnpm 安装可能替换包链接，长驻 Node 进程的模块路径缓存可能
 
 2026-11-28 的 [GitHub Actions 运行](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46152281492) 通过 macOS ARM 和 Linux 原生任务。Windows 在原生套件首次编译 URI helper 时耗尽 240 秒的子进程时限。打包与 URI 测试现共用 10 分钟的工具调用时限，测试为工具链目标安装和 Cargo 编译分别预留时间。CI 通过 `macos-15-intel` 默认排入 Intel DMG 打包、安装包与产品验收，手动运行可覆盖 Intel runner 标签。
 
+[temp 分支运行](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46154675098) 的 Intel 原生计划、只读 DMG 验收和 3 项产品用例全部通过。下载的 Intel DMG 与发布回执和产品报告的 SHA-256 一致。该轮 Windows 已完成编译、打包和 x64 安装器验收，但 5 项产品用例在启动时均失败。Windows 产品夹具现通过原生验收工具为新建的测试目录设置私有 ACL，再写入配置与凭据文件。
+
 真实 32 位 Windows、完整 Chrome/Edge × 传输 × 故障、模型、多用户及多设备矩阵均待独立验收。历史 Electron/Node 及先前 CI 浏览器结果只作相应版本的证据。具体 A1–A7 判据见[需求](requirement.md#产品验收边界)。
 
 下表是 2026-11-21 切换验收时绑定的安装包，供辨别验证范围。2026-11-22 的包内增量构建使用另一份本地产物。
