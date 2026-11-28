@@ -503,6 +503,8 @@ pnpm 安装可能替换包链接，长驻 Node 进程的模块路径缓存可能
 
 [temp 分支运行](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46154675098) 的 Intel 原生计划、只读 DMG 验收和 3 项产品用例全部通过。下载的 Intel DMG 与发布回执和产品报告的 SHA-256 一致。该轮 Windows 已完成编译、打包和 x64 安装器验收，但 5 项产品用例在启动时均失败。Windows 产品夹具现通过原生验收工具为新建的测试目录设置私有 ACL，再写入配置与凭据文件。
 
+[后续 temp 分支运行](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46157351939) 通过 Windows x64/x86 安装包验收及每目标 5 项产品用例，并通过 Chrome/Edge 冷启动矩阵。完整浏览器验收在校验原生 v1 URI 回执时失败。夹具现按原生注册写入的路径拼写计算 owner，并调用同一打包应用的 `--uninstall` 清理本轮 URI。
+
 真实 32 位 Windows、完整 Chrome/Edge × 传输 × 故障、模型、多用户及多设备矩阵均待独立验收。历史 Electron/Node 及先前 CI 浏览器结果只作相应版本的证据。具体 A1–A7 判据见[需求](requirement.md#产品验收边界)。
 
 下表是 2026-11-21 切换验收时绑定的安装包，供辨别验证范围。2026-11-22 的包内增量构建使用另一份本地产物。

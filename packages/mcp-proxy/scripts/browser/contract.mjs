@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto'
+import { win32 } from 'node:path'
+
 export function assertDesktopPreflight(p) {
   if (p.uriOccupied) throw new Error('Existing mcp-proxy URI owner; do not replace it')
   assertStartupPreflight(p)
@@ -46,6 +49,12 @@ export function uniqueTarget(rows) {
 }
 export function ownedCertificate(thumb, receipt) {
   return /^[A-F0-9]{40}$/.test(thumb) && receipt.added && receipt.thumbprint === thumb
+}
+export function matchesWindowsUriContext(receipt, home, localAppData) {
+  // The native v1 receipt hashes PathBuf::join("profiles/mcp-proxy") as written.
+  const profile = win32.join(home, 'profiles') + '/mcp-proxy'
+  const owner = createHash('sha256').update(profile.toLowerCase()).digest('hex')
+  return receipt?.owner === owner && receipt.localAppData === localAppData
 }
 export const desktopScenarios = [
   'pair',

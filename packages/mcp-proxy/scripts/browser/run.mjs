@@ -1,10 +1,9 @@
-import { packageBin } from '../command/bin.mjs'
 /** Real browser/OS/desktop actions. No tray-event injection or direct association mutation. */
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
+import { promisify } from 'node:util'
 import {
   BrowserCdp,
   eventually,
@@ -18,7 +17,12 @@ import {
   confirmNativeAction,
   confirmNativeProtocol,
 } from './native.mjs'
-import { uniqueTarget, ownedCertificate, activeMcpIdentities } from './contract.mjs'
+import {
+  uniqueTarget,
+  ownedCertificate,
+  activeMcpIdentities,
+  matchesWindowsUriContext,
+} from './contract.mjs'
 import { startBrowserWeb, isolatedEnvironment, alive } from './environment.mjs'
 import { assertProductServiceIdle } from '../acceptance/service.mjs'
 import { nativeControl } from '../runtime/control.mjs'
@@ -106,21 +110,18 @@ export async function runBrowserMatrix(
     return live.map((row) => row.pid).sort((a, b) => a - b)
   }
   const uninstall = async () => {
-    const installer = control
-    await installer.uninstallWindowsUri(
-      {
-        profileDir: join(home, 'profiles/mcp-proxy'),
-        home,
-        profile: 'mcp-proxy',
-        node: process.execPath,
-        cli: packageBin('@deepseek-ai/dsh', 'dsh'),
-        settings,
-        registryKey: 'Software\\Classes\\mcp-proxy',
-        localAppData: data,
-      },
-      10000,
-      new AbortController().signal,
-    )
+    try {
+      await promisify(execFile)(executable, ['--config', settings, '--uninstall'], {
+        cwd: workspace,
+        env,
+        timeout: 90000,
+        windowsHide: true,
+      })
+    } catch {
+      throw new Error('Owned native URI uninstall failed')
+    }
+    if ((await nativeProbe(helper, 'preflight')).uriOccupied)
+      throw new Error('Test URI registration remains')
   }
   try {
     web = await startBrowserWeb(packageRoot, scope, serverArtifact)
@@ -198,18 +199,17 @@ export async function runBrowserMatrix(
     await remember(service.pid)
     stage = 'MCP identities'
     await liveMcps()
-    const installed = await readFile(
-      join(home, 'profiles/mcp-proxy/mcp-proxy-os/launcher.json'),
-      'utf8',
+    stage = 'URI registration'
+    const receiptFile = join(home, 'profiles/mcp-proxy/mcp-proxy-os/launcher.json')
+    const installed = await eventually(
+      () =>
+        readFile(receiptFile, 'utf8').catch((error) => {
+          if (error?.code !== 'ENOENT') throw error
+        }),
+      'owned native URI receipt',
     )
     const receipt = JSON.parse(installed)
-    if (
-      receipt.owner !==
-        createHash('sha256')
-          .update(resolve(home, 'profiles/mcp-proxy').toLowerCase())
-          .digest('hex') ||
-      receipt.localAppData !== data
-    )
+    if (!matchesWindowsUriContext(receipt, home, data))
       throw new Error('URI registration did not retain the test installation context')
     stage = 'browser startup'
     browserProcess = spawn(
@@ -470,8 +470,6 @@ export async function runBrowserMatrix(
     await web.stop()
     web = undefined
     await uninstall()
-    if ((await nativeProbe(helper, 'preflight')).uriOccupied)
-      throw new Error('Test URI registration remains')
     if (!ownedCertificate(certificate.thumbprint, certificate))
       throw new Error('CA ownership changed')
     await nativeProbe(helper, 'ca-remove', certificate.thumbprint)
@@ -705,7 +703,7 @@ export async function runBrowserMatrix(
             await stopped(id)
           }
         }
-        // Tauri and bundled Node run from the qualified distribution, outside app-data.
+        // The desktop and service run from the qualified distribution, outside app-data.
         // These identities were captured from this run's launcher/service child trees.
         for (const id of [...observed.values()].reverse()) {
           if (await nativeProbe(helper, 'alive', String(id.pid), id.started)) {

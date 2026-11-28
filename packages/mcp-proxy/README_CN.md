@@ -47,6 +47,6 @@ GUI 管理全部 DSH 共用的 MCP 列表，并可单独断开某个 DSH。已�
 
 验收命令复用 `.local/acceptance/` 下的固定目录。每项产品用例使用独立的 `test-product-*` 目录，重跑时保留尚未确认清理的配置。Windows 用例在写入测试文件前为该目录设置私有 ACL。产品、安装器、浏览器和原生宿主验收成功后清理私有文件，失败时保留现场。原生宿主成功报告位于 `.local/reports/native-host.json`。同项重跑前可先复制需要的诊断。安装器遗留的安装或挂载须先解除，再重试验收。浏览器验收若留下 `cleanup-required`，请先核对进程、证书和 URI 清理记录，再移除标记。CI 从 `.local/reports/` 收集脱敏报告。
 
-平台打包后，在本包运行 `pnpm test:product --target win-64` 和 `node scripts/acceptance/installer.mjs --target win-64`，替换为实际构建目标。浏览器冷启动或完整验收传入 `--plugin-release ../dsh-plugin/release/release.json`。省略该选项时，夹具读取本包手动准备的 `.local/browser-plugin.tgz`。插件打包命令和 Windows 桌面条件见[根目录构建与验证说明](../../README_CN.md#构建与验证)。
+平台打包后，在本包运行 `pnpm test:product --target win-64` 和 `node scripts/acceptance/installer.mjs --target win-64`，替换为实际构建目标。完整浏览器验收校验原生 URI 回执，并使用同一打包应用的 `--uninstall` 清除本轮注册。浏览器冷启动或完整验收传入 `--plugin-release ../dsh-plugin/release/release.json`。省略时，夹具读取手动准备的 `.local/browser-plugin.tgz`。插件打包命令和 Windows 桌面条件见[根目录构建与验证说明](../../README_CN.md#构建与验证)。
 
 部署参数与各场景的实测范围见[配置](../../docs/origin/proposal.md#本地应用)和[验收记录](../../docs/origin/proposal.md#验证与证据)。

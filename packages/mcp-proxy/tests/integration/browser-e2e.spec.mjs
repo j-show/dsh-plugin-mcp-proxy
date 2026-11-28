@@ -14,6 +14,7 @@ import {
   ownedCertificate,
   uniqueTarget,
   activeMcpIdentities,
+  matchesWindowsUriContext,
 } from '../../scripts/browser/contract.mjs'
 import {
   BrowserCdp,
@@ -29,6 +30,19 @@ import {
   confirmNativeAction,
   confirmNativeProtocol,
 } from '../../scripts/browser/native.mjs'
+it('validates the native v1 URI owner and the isolated Windows app-data directory', () => {
+  const home = 'D:/ci/Fixture/Client'
+  const localAppData = 'D:/ci/Fixture/AppData'
+  const owner = 'd12c635d2784631a5457dae1894a4599323b796878b5d2f26d62786eabf3c0e5'
+  expect(matchesWindowsUriContext({ owner, localAppData }, home, localAppData)).toBe(true)
+  expect(matchesWindowsUriContext({ owner, localAppData }, home + '/other', localAppData)).toBe(
+    false,
+  )
+  expect(matchesWindowsUriContext({ owner, localAppData }, home, localAppData + '/other')).toBe(
+    false,
+  )
+})
+
 it('binds the archive named by the selected plugin release', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'mcp-browser-release-'))
   onTestFinished(() => rm(directory, { recursive: true, force: true }))
