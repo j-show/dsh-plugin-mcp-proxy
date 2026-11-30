@@ -382,6 +382,8 @@ pnpm dev:app
 
 平台聚合重新绑定当次源码，Windows 按目标和构建模式编译 URI helper；macOS/Linux 的 URI 安装由桌面原生代码完成。库存 mcp-runtime.json v2 声明 Rust 后端、目标、文件大小和 SHA-256。Cargo 验证目标与资源摘要；应用校验库存和实际资源。交付物保留相同的 MIT LICENSE 和前端／Cargo 依赖声明。以桌面包为根，目标安装包和回执写入 `release/<target>/`，最新回执写入 `release/product-build.json`。发布者在同一把锁下替换安装包和两份回执；替换失败时恢复已改写的文件，恢复失败则保留包内 `.local/release-publication/` 备份。三份文件均提交后，释放发布锁失败会报告锁路径并保留这次构建。临时目录在各包 `.local/`。product-build.json 将安装包原件、分发程序和库存绑定到同一成功构建，不通过“最近文件”猜测。
 
+GitHub Release 由默认分支的 `workflow_dispatch` 手动触发。根、桌面和插件清单使用同一正式版本号。复用跨平台验证，从本次运行的原生归档读取五个安装包，检查提交和安装包回执，再将 Linux 作业产出的插件归档、安装脚本、兼容补丁和许可证打包。发布作业为验收的提交创建 `v<版本>` 标签，并附校验和、自动发行说明及本次验收链接。已有发布页或指向其他提交的同名标签会阻止发布。
+
 ## JS/TS 代码规范
 
 各包保留 Vite、Vitest 和 TypeScript 项目配置。仓库根目录统一维护所有质量检查脚本、Oxlint/Oxfmt 依赖和配置，覆盖 scripts/ 与 packages/ 下的 JS/TS 文件，并排除各包的私有目录和生成产物。check:types 逐包执行 tsc --noEmit，再检查共享脚本项目。从包目录运行 pnpm -w check。根 pnpm check 依次执行 check:types、check:lint、check:fmt；check:fix 依次执行 check:lint:fix、check:fmt:fix。检查不生成 JS 或声明，lint 拒绝未使用的禁用指令；两空格、单引号、无分号、LF。根 pnpm test 顺序运行 protocol、dsh-plugin 和桌面应用包，失败即止；包级筛选用各自入口。应用运行时、前端和开发脚本有不同的构建边界，旧 TS 参考只在 tests/reference。

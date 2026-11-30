@@ -57,4 +57,10 @@ Tauri 使用已准备的私有环境并启动 Vite。插件同时监听服务端
 
 `pnpm verify --release` 会打包插件，并把发布元数据传给 Windows 浏览器验收。用 `pnpm verify --release --plan` 可预览当前宿主的步骤。CI 默认打包并验收两种 Mac DMG，手动运行可通过 `mac_intel_runner` 覆盖 `macos-15-intel`。本地验证 Intel 时，发布计划和上述两条原生验收命令均传入 `--target mac-intel`。产品、安装器、浏览器和真实模型分别记录验收证据。
 
+## GitHub 发布
+
+在根目录、桌面应用和插件的 `package.json` 提交相同的 `major.minor.patch` 版本号。在默认分支选择 **Actions → Release → Run workflow**。流程由人工触发，构建和验收通过后，为本次提交创建 `v<版本>` 标签，并生成带自动发行说明的 GitHub Release 页面。
+
+发布附件包含 Windows x64/x86 NSIS、Mac ARM/Intel DMG、Linux amd64 DEB、完整 DSH 插件安装归档和 `SHA256SUMS.txt`。将插件归档解压到同一目录，按其中的 README 安装。每个版本只能发布一次。
+
 项目采用 MIT 许可证，交付物保留项目许可证和依赖声明。

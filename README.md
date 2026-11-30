@@ -65,4 +65,10 @@ Run desktop packaging on the matching OS. Each platform command builds the front
 
 `pnpm verify --release` packages the plugin and passes its release metadata to Windows browser acceptance. Preview host-specific steps with `pnpm verify --release --plan`. CI builds and validates both Mac DMGs by default. A manual run can override `macos-15-intel` with `mac_intel_runner`. For local Intel verification, add `--target mac-intel` to the release plan and both native acceptance commands above. Product, installer, browser and real-model acceptance each require their own evidence.
 
+## GitHub releases
+
+Commit the same `major.minor.patch` version in the root, desktop and plugin `package.json` files. From the default branch, run **Actions → Release → Run workflow**. The manual workflow builds and verifies that commit, then creates `v<version>` and publishes the GitHub Release with generated notes.
+
+Release assets include both Windows NSIS installers, both Mac DMGs, the Linux amd64 DEB, the complete DSH plugin installer archive and `SHA256SUMS.txt`. Extract the plugin archive into one directory and follow its README. Each version can be published once.
+
 MIT licensed. Deliverables retain the project license and dependency notices.
