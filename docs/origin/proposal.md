@@ -384,9 +384,11 @@ pnpm dev:app
 
 `master` 推送触发跨平台 Verify。其他分支推送及 PR 的创建、提交更新和重开触发 Ubuntu Check，先编译测试依赖，再执行 `pnpm check` 和 `pnpm test`。Verify 保留手动入口，并提供给 Release 调用。
 
-GitHub Release 由默认分支的 `workflow_dispatch` 手动触发。根、桌面和插件清单使用同一正式版本号。复用跨平台验证，从本次运行的原生归档读取五个安装包，检查提交和安装包回执，再将 Linux 作业产出的插件归档、安装脚本、兼容补丁和许可证打包。发布作业为验收的提交创建 `v<版本>` 标签，并附校验和、更新摘要及本次验收链接。摘要选取本次提交历史中最近发布的正式版本作为起点，按不兼容变更、新功能、修复和打包维护分组，保留完整对比链接。首次发布从完整历史取摘要。已有发布页或指向其他提交的同名标签会阻止发布。
+GitHub Release 由默认分支的 `workflow_dispatch` 手动触发。根、桌面和插件清单使用同一正式版本号。复用跨平台验证，从本次运行的原生归档读取五个安装包，检查提交和安装包回执，再将 Linux 作业产出的插件归档、安装脚本、兼容补丁和许可证打包。两份通过回执校验的 DMG 以 `mac-proxy_<version>_intel.dmg` 和 `mac-proxy_<version>_arm.dmg` 复制到发布目录，`SHA256SUMS.txt` 记录发布文件名。发布作业为验收的提交创建 `v<版本>` 标签，并附更新摘要及本次验收链接。摘要选取本次提交历史中最近发布的正式版本作为起点，按不兼容变更、新功能、修复和打包维护分组，保留完整对比链接。首次发布从完整历史取摘要。已有发布页或指向其他提交的同名标签会阻止发布。
 
 [v0.1.0 发布](https://github.com/j-show/dsh-plugin-mcp-proxy/releases/tag/v0.1.0) 的首版摘要覆盖原生桌面、DSH 插件、交付平台与验收结果。补写说明后复核了标签提交和 7 个附件的标识及校验和。[首版发布验收](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46336661925)
+
+用提交 `22591b1` 的原生 CI 归档复验发布附件组装。七份附件齐全，两份 DMG 使用新的发布文件名，所有安装包的 SHA-256 均与构建回执一致。篡改 Intel DMG 后，组装在复制该文件前失败。[原生 CI 归档来源](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46163850578)
 
 ## JS/TS 代码规范
 

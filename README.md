@@ -79,6 +79,6 @@ Commit the same `major.minor.patch` version in the root, desktop and plugin `pac
 
 The workspace tests exercise the `release:notes` command against a fixture Git history.
 
-Release assets include both Windows NSIS installers, both Mac DMGs, the Linux amd64 DEB, the complete DSH plugin installer archive and `SHA256SUMS.txt`. Extract the plugin archive into one directory and follow its README. Each version can be published once.
+Release assets include `mac-proxy_<version>_intel.dmg` for Intel Macs and `mac-proxy_<version>_arm.dmg` for Apple Silicon, both Windows NSIS installers, the Linux amd64 DEB, the complete DSH plugin installer archive and `SHA256SUMS.txt`. Extract the plugin archive into one directory and follow its README. Each version can be published once.
 
 MIT licensed. Deliverables retain the project license and dependency notices.

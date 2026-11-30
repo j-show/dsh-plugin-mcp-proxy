@@ -71,6 +71,6 @@ Check 会先准备测试所需的协议库、插件和前端输出。PR 创建�
 
 工作区测试通过 `release:notes` 命令验证 Git 历史中的发布区间。
 
-发布附件包含 Windows x64/x86 NSIS、Mac ARM/Intel DMG、Linux amd64 DEB、完整 DSH 插件安装归档和 `SHA256SUMS.txt`。将插件归档解压到同一目录，按其中的 README 安装。每个版本只能发布一次。
+发布附件包含 Intel Mac 的 `mac-proxy_<version>_intel.dmg`、Apple 芯片 Mac 的 `mac-proxy_<version>_arm.dmg`、Windows x64/x86 NSIS、Linux amd64 DEB、完整 DSH 插件安装归档和 `SHA256SUMS.txt`。将插件归档解压到同一目录，按其中的 README 安装。每个版本只能发布一次。
 
 项目采用 MIT 许可证，交付物保留项目许可证和依赖声明。

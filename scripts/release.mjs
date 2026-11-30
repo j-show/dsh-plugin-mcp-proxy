@@ -13,8 +13,8 @@ import appManifest from '../packages/mcp-proxy/package.json' with { type: 'json'
 const targets = [
   { target: 'win-64', artifact: 'win-64', ending: '_x64-setup.exe' },
   { target: 'win-32', artifact: 'win-64', ending: '_x86-setup.exe' },
-  { target: 'mac-arm', artifact: 'mac-arm', ending: '_aarch64.dmg' },
-  { target: 'mac-intel', artifact: 'mac-intel', ending: '_x64.dmg' },
+  { target: 'mac-arm', artifact: 'mac-arm', ending: '_aarch64.dmg', releaseArch: 'arm' },
+  { target: 'mac-intel', artifact: 'mac-intel', ending: '_x64.dmg', releaseArch: 'intel' },
   { target: 'linux', artifact: 'linux', ending: '_amd64.deb' },
 ]
 
@@ -48,19 +48,20 @@ async function stageRelease(input, output, version, revision) {
 
   await mkdir(output)
   const assets = []
-  for (const { target, artifact, ending } of targets) {
-    const name = `mcp-proxy_${version}${ending}`
+  for (const { target, artifact, ending, releaseArch } of targets) {
+    const buildName = `mcp-proxy_${version}${ending}`
     const folder = join(artifactRoot(artifact), 'packages/mcp-proxy/release', target)
     const receipt = await readJson(join(folder, 'product-build.json'))
-    const source = join(folder, name)
+    const source = join(folder, buildName)
     if (
       receipt.target !== target ||
-      receipt.publishedInstaller !== `release/${target}/${name}` ||
+      receipt.publishedInstaller !== `release/${target}/${buildName}` ||
       (await sha256(source)) !== receipt.installerSha256
     )
       throw new Error(`Installer does not match the build receipt for ${target}`)
-    await copyFile(source, join(output, name))
-    assets.push(name)
+    const assetName = releaseArch ? `mac-proxy_${version}_${releaseArch}.dmg` : buildName
+    await copyFile(source, join(output, assetName))
+    assets.push(assetName)
   }
 
   const plugin = join(artifactRoot('linux'), 'packages/dsh-plugin/release')
