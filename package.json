@@ -38,7 +38,8 @@
     "check:fmt": "oxfmt --check",
     "check:fmt:fix": "oxfmt --write",
     "test": "pnpm -r --workspace-concurrency=1 test",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "release:notes": "node scripts/release-notes.mjs"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.2",

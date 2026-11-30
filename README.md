@@ -63,11 +63,21 @@ Run desktop packaging on the matching OS. Each platform command builds the front
 - **Native acceptance.** After a target build, run `pnpm -F jshow-mcp-proxy test:product --target win-64` and `pnpm -F jshow-mcp-proxy exec node scripts/acceptance/installer.mjs --target win-64`, substituting the built target. Windows exercises current-user NSIS install/uninstall. macOS mounts the DMG and Linux extracts the DEB.
 - **Browser acceptance.** On an interactive Windows desktop, run `pnpm -F jshow-mcp-proxy test:browser --target win-64 --plugin-release ../dsh-plugin/release/release.json` after packaging both deliverables. The release path resolves from the app package. The fixture copies and hashes the named archive. `--preflight` checks the environment. `--startup-only` exercises cold Chrome/Edge and DSH startup.
 
-`pnpm verify --release` packages the plugin and passes its release metadata to Windows browser acceptance. Preview host-specific steps with `pnpm verify --release --plan`. CI builds and validates both Mac DMGs by default. A manual run can override `macos-15-intel` with `mac_intel_runner`. For local Intel verification, add `--target mac-intel` to the release plan and both native acceptance commands above. Product, installer, browser and real-model acceptance each require their own evidence.
+`pnpm verify --release` packages the plugin and passes its release metadata to Windows browser acceptance. Preview host-specific steps with `pnpm verify --release --plan`. For local Intel verification, use `--target mac-intel` in the release plan and both native acceptance commands above.
+
+```text
+master push                        -> Verify -> cross-platform builds and acceptance
+Other branch push or PR activity   -> Check  -> pnpm check + pnpm test on Ubuntu
+Manual Release                     -> Verify -> publish after acceptance
+```
+
+Check prepares the protocol, plugin and frontend outputs needed by the test suites. PRs run Check when opened, updated or reopened. Verify covers both Mac DMGs and supports `mac_intel_runner` on manual runs.
 
 ## GitHub releases
 
 Commit the same `major.minor.patch` version in the root, desktop and plugin `package.json` files. From the default branch, run **Actions → Release → Run workflow**. After building and verifying that commit, the workflow publishes `v<version>` with a grouped summary from the previous official release and a link to the full comparison. The first release uses the commit history up to its release commit.
+
+The workspace tests exercise the `release:notes` command against a fixture Git history.
 
 Release assets include both Windows NSIS installers, both Mac DMGs, the Linux amd64 DEB, the complete DSH plugin installer archive and `SHA256SUMS.txt`. Extract the plugin archive into one directory and follow its README. Each version can be published once.
 

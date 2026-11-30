@@ -1,7 +1,7 @@
 name: Cross-platform verification
 on:
   push:
-  pull_request:
+    branches: [master]
   workflow_call:
   workflow_dispatch:
     inputs:

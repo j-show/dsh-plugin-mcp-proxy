@@ -382,6 +382,8 @@ pnpm dev:app
 
 平台聚合重新绑定当次源码，Windows 按目标和构建模式编译 URI helper；macOS/Linux 的 URI 安装由桌面原生代码完成。库存 mcp-runtime.json v2 声明 Rust 后端、目标、文件大小和 SHA-256。Cargo 验证目标与资源摘要；应用校验库存和实际资源。交付物保留相同的 MIT LICENSE 和前端／Cargo 依赖声明。以桌面包为根，目标安装包和回执写入 `release/<target>/`，最新回执写入 `release/product-build.json`。发布者在同一把锁下替换安装包和两份回执；替换失败时恢复已改写的文件，恢复失败则保留包内 `.local/release-publication/` 备份。三份文件均提交后，释放发布锁失败会报告锁路径并保留这次构建。临时目录在各包 `.local/`。product-build.json 将安装包原件、分发程序和库存绑定到同一成功构建，不通过“最近文件”猜测。
 
+`master` 推送触发跨平台 Verify。其他分支推送及 PR 的创建、提交更新和重开触发 Ubuntu Check，先编译测试依赖，再执行 `pnpm check` 和 `pnpm test`。Verify 保留手动入口，并提供给 Release 调用。
+
 GitHub Release 由默认分支的 `workflow_dispatch` 手动触发。根、桌面和插件清单使用同一正式版本号。复用跨平台验证，从本次运行的原生归档读取五个安装包，检查提交和安装包回执，再将 Linux 作业产出的插件归档、安装脚本、兼容补丁和许可证打包。发布作业为验收的提交创建 `v<版本>` 标签，并附校验和、更新摘要及本次验收链接。摘要选取本次提交历史中最近发布的正式版本作为起点，按不兼容变更、新功能、修复和打包维护分组，保留完整对比链接。首次发布从完整历史取摘要。已有发布页或指向其他提交的同名标签会阻止发布。
 
 [v0.1.0 发布](https://github.com/j-show/dsh-plugin-mcp-proxy/releases/tag/v0.1.0) 的首版摘要覆盖原生桌面、DSH 插件、交付平台与验收结果。补写说明后复核了标签提交和 7 个附件的标识及校验和。[首版发布验收](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46336661925)
@@ -393,6 +395,8 @@ GitHub Release 由默认分支的 `workflow_dispatch` 手动触发。根、桌�
 安装器根据 YAML 节点位置插入必要的 patchedDependencies 条目，保留原有注释、引号、缩进、换行和无关补丁；新增条目之前保存原文件的完整备份。已有 session 补丁冲突时仍要求显式合并。
 
 ## 验证与证据
+
+2026-11-30 在不含生成文件的 macOS 检出中用 pnpm 11 验证 Check 的依赖准备、`pnpm check` 和完整 `pnpm test`。修正 Release 摘要测试的跨包路径后，包边界检查通过。另用 actionlint 检查工作流并核对触发规则。[修复前的 GitHub 验证](https://github.com/j-show/dsh-plugin-mcp-proxy/actions/runs/46352703887)
 
 2026-11-27 全仓复审按用户确认统一当前宿主打包入口为应用包的 `build`，根 `build:app` 转发到该入口。Rust 核心 82 项通过，覆盖删除回滚后的排队调用、派发后的本地超时和目录发布受限时继续恢复其他服务。浏览器夹具回归验证了排除欢迎页及拒绝多个空白启动页。 最终常规套件通过 667 项 Vitest（另 9 项跳过）和 102 项默认 Rust 测试。Windows x64 安装、卸载及 5 项产品用例通过。发布计划的一项文件占用错误重跑后通过；真实 Chrome 冷启动时 DSH 接口返回 200，但页面持续报告 hidden，未通过可见前台检查，Chrome/Edge 完整矩阵仍待验收。
 
