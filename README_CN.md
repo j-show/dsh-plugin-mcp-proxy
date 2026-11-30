@@ -55,11 +55,21 @@ Tauri 使用已准备的私有环境并启动 Vite。插件同时监听服务端
 - **原生验收。** 平台打包后，运行 `pnpm -F jshow-mcp-proxy test:product --target win-64` 和 `pnpm -F jshow-mcp-proxy exec node scripts/acceptance/installer.mjs --target win-64`，将示例目标替换为实际构建目标。Windows 执行当前用户的 NSIS 安装与卸载，macOS 挂载 DMG，Linux 解包 DEB。
 - **浏览器验收。** 两个交付包打包后，在交互式 Windows 桌面运行 `pnpm -F jshow-mcp-proxy test:browser --target win-64 --plugin-release ../dsh-plugin/release/release.json`。发布元数据路径相对于应用包解析。夹具复制元数据指定的归档并校验哈希。`--preflight` 检查环境，`--startup-only` 验证 Chrome、Edge 和 DSH 冷启动。
 
-`pnpm verify --release` 会打包插件，并把发布元数据传给 Windows 浏览器验收。用 `pnpm verify --release --plan` 可预览当前宿主的步骤。CI 默认打包并验收两种 Mac DMG，手动运行可通过 `mac_intel_runner` 覆盖 `macos-15-intel`。本地验证 Intel 时，发布计划和上述两条原生验收命令均传入 `--target mac-intel`。产品、安装器、浏览器和真实模型分别记录验收证据。
+`pnpm verify --release` 会打包插件，并把发布元数据传给 Windows 浏览器验收。用 `pnpm verify --release --plan` 可预览当前宿主的步骤。本地验证 Intel 时，发布计划和上述两条原生验收命令均传入 `--target mac-intel`。
+
+```text
+master 推送         -> Verify -> 跨平台打包与验收
+其他分支推送或 PR   -> Check  -> Ubuntu 上运行 pnpm check + pnpm test
+手动 Release        -> Verify -> 验收通过后发布
+```
+
+Check 会先准备测试所需的协议库、插件和前端输出。PR 创建、更新提交或重新打开时运行 Check。Verify 覆盖两种 Mac DMG，手动运行时可用 `mac_intel_runner` 覆盖 Intel runner。
 
 ## GitHub 发布
 
 在根目录、桌面应用和插件的 `package.json` 提交相同的 `major.minor.patch` 版本号。在默认分支选择 **Actions → Release → Run workflow**。构建和验收通过后，流程发布 `v<版本>`，按类别汇总自上一正式发布以来的更新，并附完整对比链接。首次发布从本次发行提交的完整历史生成摘要。
+
+工作区测试通过 `release:notes` 命令验证 Git 历史中的发布区间。
 
 发布附件包含 Windows x64/x86 NSIS、Mac ARM/Intel DMG、Linux amd64 DEB、完整 DSH 插件安装归档和 `SHA256SUMS.txt`。将插件归档解压到同一目录，按其中的 README 安装。每个版本只能发布一次。
 

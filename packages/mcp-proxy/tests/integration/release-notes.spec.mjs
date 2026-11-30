@@ -2,12 +2,11 @@ import { execFile } from 'node:child_process'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { expect, it, onTestFinished } from 'vitest'
+import { pnpmInvocation } from '../../scripts/command/pnpm.mjs'
 
 const run = promisify(execFile)
-const script = fileURLToPath(new URL('../../../../scripts/release-notes.mjs', import.meta.url))
 
 it('summarizes the commits after the most recent published stable ancestor', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'mcp-release-notes-'))
@@ -50,6 +49,8 @@ it('summarizes the commits after the most recent published stable ancestor', asy
   const history = join(cwd, 'releases.json')
   const env = {
     ...process.env,
+    GIT_DIR: join(cwd, '.git'),
+    GIT_WORK_TREE: cwd,
     GITHUB_SHA: (await git('rev-parse', 'HEAD')).stdout.trim(),
     GITHUB_SERVER_URL: 'https://github.com',
     GITHUB_REPOSITORY: 'example/mcp-proxy',
@@ -62,8 +63,9 @@ it('summarizes the commits after the most recent published stable ancestor', asy
       [release('v0.2.0', '2026-02-01'), release('v0.1.0', '2026-01-01')],
     ]),
   )
+  const invocation = pnpmInvocation(['-w', '--silent', 'run', 'release:notes', 'v0.5.0', history])
   const notes = async () =>
-    (await run(process.execPath, [script, 'v0.5.0', history], { cwd, env })).stdout
+    (await run(invocation.command, invocation.args, { env, windowsHide: true })).stdout
   const update = await notes()
   expect(update).toContain('### 新功能\n\n- Connection settings')
   expect(update.match(/Reconnect after wake/g)).toHaveLength(1)
