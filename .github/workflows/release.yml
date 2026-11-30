@@ -55,6 +55,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -70,14 +72,10 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           set -euo pipefail
-          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
-          if grep -Fxq -- "$RELEASE_TAG" <<< "$existing"; then
-            echo "GitHub Release $RELEASE_TAG already exists." >&2
-            exit 1
-          fi
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          node scripts/release-notes.mjs "$RELEASE_TAG" "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/release-notes.md"
           git push origin "$GITHUB_SHA:refs/tags/$RELEASE_TAG"
           url=$(gh release create "$RELEASE_TAG" --verify-tag --target "$GITHUB_SHA" \
-            --title "$RELEASE_TAG" --generate-notes \
-            --notes "Choose the desktop installer for your OS and architecture. For DSH, extract the plugin installer archive and follow its README. [Verification run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." \
+            --title "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md" \
             "$RUNNER_TEMP"/release-assets/*)
           printf 'Published [%s](%s)\n' "$RELEASE_TAG" "$url" >> "$GITHUB_STEP_SUMMARY"

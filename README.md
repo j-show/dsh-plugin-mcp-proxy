@@ -67,7 +67,7 @@ Run desktop packaging on the matching OS. Each platform command builds the front
 
 ## GitHub releases
 
-Commit the same `major.minor.patch` version in the root, desktop and plugin `package.json` files. From the default branch, run **Actions → Release → Run workflow**. The manual workflow builds and verifies that commit, then creates `v<version>` and publishes the GitHub Release with generated notes.
+Commit the same `major.minor.patch` version in the root, desktop and plugin `package.json` files. From the default branch, run **Actions → Release → Run workflow**. After building and verifying that commit, the workflow publishes `v<version>` with a grouped summary from the previous official release and a link to the full comparison. The first release uses the commit history up to its release commit.
 
 Release assets include both Windows NSIS installers, both Mac DMGs, the Linux amd64 DEB, the complete DSH plugin installer archive and `SHA256SUMS.txt`. Extract the plugin archive into one directory and follow its README. Each version can be published once.
 
