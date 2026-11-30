@@ -74,3 +74,5 @@ Check 会先准备测试所需的协议库、插件和前端输出。PR 创建�
 发布附件包含 Windows x64/x86 NSIS、Mac ARM/Intel DMG、Linux amd64 DEB、完整 DSH 插件安装归档和 `SHA256SUMS.txt`。将插件归档解压到同一目录，按其中的 README 安装。每个版本只能发布一次。
 
 项目采用 MIT 许可证，交付物保留项目许可证和依赖声明。
+
+<!-- Temporary PR for required Check validation. -->
