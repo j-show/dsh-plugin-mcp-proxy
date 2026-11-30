@@ -36,3 +36,5 @@ jobs:
       - run: pnpm -F jshow-mcp-proxy build:ui
       - run: pnpm check
       - run: pnpm test
+
+# Temporary draft PR for branch and pull request trigger verification.
